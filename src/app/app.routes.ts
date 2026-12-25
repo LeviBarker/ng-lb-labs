@@ -6,6 +6,7 @@ import {HomeschoolComponent} from './routes/homeschool/homeschool.component';
 import {SubjectDetailComponent} from './routes/subject-detail/subject-detail.component';
 import {PersonalDashboardComponent} from './routes/personal-dashboard/personal-dashboard.component';
 import {HomeschoolListComponent} from './routes/homeschool-list/homeschool-list.component';
+import {GARDEN_ROUTES} from './routes/garden/garden.routes';
 import {BrowserInfoComponent} from './routes/browser-info/browser-info.component';
 
 export const routes: Routes = [
@@ -23,6 +24,10 @@ export const routes: Routes = [
     path: 'homeschool/subject/:id',
     component: SubjectDetailComponent,
     canActivate: [authGuard],
+  },
+  {
+    path: 'garden',
+    children: GARDEN_ROUTES,
   },
   {
     path: 'personal-dashboard',
@@ -54,6 +59,10 @@ export const visibleRoutes: VisibleRoute[] = [
     title: 'Homeschool App',
     path: './homeschool',
     protected: true
+  },
+  {
+    title: 'Garden Planner',
+    path: './garden'
   },
   {
     title: 'Browser Info Lab',
