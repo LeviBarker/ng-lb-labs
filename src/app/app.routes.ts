@@ -7,6 +7,7 @@ import {SubjectDetailComponent} from './routes/subject-detail/subject-detail.com
 import {PersonalDashboardComponent} from './routes/personal-dashboard/personal-dashboard.component';
 import {HomeschoolListComponent} from './routes/homeschool-list/homeschool-list.component';
 import {GARDEN_ROUTES} from './routes/garden/garden.routes';
+import {BrowserInfoComponent} from './routes/browser-info/browser-info.component';
 
 export const routes: Routes = [
   {
@@ -31,6 +32,10 @@ export const routes: Routes = [
   {
     path: 'personal-dashboard',
     component: PersonalDashboardComponent,
+  },
+  {
+    path: 'browser-info',
+    component: BrowserInfoComponent,
   },
   {
     path: '',
@@ -58,6 +63,10 @@ export const visibleRoutes: VisibleRoute[] = [
   {
     title: 'Garden Planner',
     path: './garden'
+  },
+  {
+    title: 'Browser Info Lab',
+    path: './browser-info'
   },
   {
     title: '404 Page',
