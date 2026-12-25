@@ -1,0 +1,237 @@
+<div class="browser-info-page">
+  <header class="page-header">
+    <div class="header-left">
+      <a mat-icon-button routerLink="/" aria-label="Back to home">
+        <mat-icon>arrow_back</mat-icon>
+      </a>
+      <div>
+        <h1>Browser Info Lab</h1>
+        <p class="subtitle">Quick snapshot of common browser and device Web APIs</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button mat-button (click)="refreshAll()">
+        <mat-icon>refresh</mat-icon>
+        Refresh
+      </button>
+      <button mat-flat-button (click)="copySnapshot()" [disabled]="!clipboardSupported">
+        <mat-icon>content_copy</mat-icon>
+        Copy JSON
+      </button>
+    </div>
+  </header>
+
+  <div class="cards-grid">
+    <!-- Geolocation -->
+    <mat-card class="info-card geo-card">
+      <mat-card-header>
+        <mat-icon mat-card-avatar class="card-icon">location_on</mat-icon>
+        <mat-card-title>Geolocation</mat-card-title>
+        <mat-card-subtitle>navigator.geolocation</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        @if (geoError(); as err) {
+          <p class="error-text">{{ err }}</p>
+        }
+        @if (geo(); as g) {
+          <div class="highlight-coords">
+            <span class="coord-value">{{ g.latitude | number:'1.6-6' }}, {{ g.longitude | number:'1.6-6' }}</span>
+            <button mat-icon-button (click)="copyText(coordinatesText()!, 'Coordinates')" aria-label="Copy coordinates">
+              <mat-icon>content_copy</mat-icon>
+            </button>
+          </div>
+          <dl class="info-list">
+            <dt>Latitude</dt>
+            <dd>{{ g.latitude | number:'1.6-6' }}</dd>
+            <dt>Longitude</dt>
+            <dd>{{ g.longitude | number:'1.6-6' }}</dd>
+            <dt>Accuracy</dt>
+            <dd>±{{ g.accuracy | number:'1.0-1' }} m</dd>
+            <dt>Altitude</dt>
+            <dd>{{ g.altitude !== null ? ((g.altitude | number:'1.0-1') + ' m') : 'N/A' }}</dd>
+            <dt>Heading</dt>
+            <dd>{{ g.heading !== null ? ((g.heading | number:'1.0-1') + '°') : 'N/A' }}</dd>
+            <dt>Speed</dt>
+            <dd>{{ g.speed !== null ? ((g.speed | number:'1.0-2') + ' m/s') : 'N/A' }}</dd>
+            <dt>Updated</dt>
+            <dd>{{ g.timestamp | date:'mediumTime' }}</dd>
+          </dl>
+        } @else if (!geoError()) {
+          <p class="muted-text">
+            {{ geoLoading() ? 'Requesting your location…' : 'Click below to prompt your browser for latitude and longitude.' }}
+          </p>
+        }
+      </mat-card-content>
+      <mat-card-actions>
+        <button mat-flat-button (click)="getLocation()" [disabled]="!geoSupported || geoLoading()">
+          <mat-icon>my_location</mat-icon>
+          Get Location
+        </button>
+        <button mat-button (click)="toggleWatchLocation()" [disabled]="!geoSupported">
+          <mat-icon>{{ watchingGeo() ? 'stop' : 'gps_fixed' }}</mat-icon>
+          {{ watchingGeo() ? 'Stop Watch' : 'Watch Live' }}
+        </button>
+      </mat-card-actions>
+    </mat-card>
+
+    <!-- Screen & Window -->
+    <mat-card class="info-card">
+      <mat-card-header>
+        <mat-icon mat-card-avatar class="card-icon">aspect_ratio</mat-icon>
+        <mat-card-title>Screen &amp; Window</mat-card-title>
+        <mat-card-subtitle>window.screen (live on resize)</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <dl class="info-list">
+          <dt>Viewport</dt>
+          <dd>{{ screen().viewportWidth }} × {{ screen().viewportHeight }} px</dd>
+          <dt>Screen</dt>
+          <dd>{{ screen().screenWidth }} × {{ screen().screenHeight }} px</dd>
+          <dt>Available</dt>
+          <dd>{{ screen().availWidth }} × {{ screen().availHeight }} px</dd>
+          <dt>Pixel Ratio</dt>
+          <dd>{{ screen().devicePixelRatio | number:'1.0-2' }}x</dd>
+          <dt>Color Depth</dt>
+          <dd>{{ screen().colorDepth }}-bit</dd>
+          <dt>Orientation</dt>
+          <dd>{{ screen().orientation }}</dd>
+        </dl>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Browser & System -->
+    <mat-card class="info-card">
+      <mat-card-header>
+        <mat-icon mat-card-avatar class="card-icon">computer</mat-icon>
+        <mat-card-title>Browser &amp; System</mat-card-title>
+        <mat-card-subtitle>navigator</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <dl class="info-list">
+          <dt>Status</dt>
+          <dd>
+            <span class="status-badge" [class.online]="browser().isOnline" [class.offline]="!browser().isOnline">
+              {{ browser().isOnline ? 'Online' : 'Offline' }}
+            </span>
+          </dd>
+          <dt>Language</dt>
+          <dd>{{ browser().language }}</dd>
+          <dt>Languages</dt>
+          <dd>{{ browser().languages }}</dd>
+          <dt>Platform</dt>
+          <dd>{{ browser().platform }}</dd>
+          <dt>Timezone</dt>
+          <dd>{{ browser().timezone }}</dd>
+          <dt>CPU Cores</dt>
+          <dd>{{ browser().hardwareConcurrency ?? 'N/A' }}</dd>
+          <dt>Memory</dt>
+          <dd>{{ browser().deviceMemory !== null ? (browser().deviceMemory + ' GB') : 'N/A' }}</dd>
+          <dt>Touch Points</dt>
+          <dd>{{ browser().maxTouchPoints }}</dd>
+          <dt>Cookies</dt>
+          <dd>{{ browser().cookieEnabled ? 'Enabled' : 'Disabled' }}</dd>
+          <dt>Do Not Track</dt>
+          <dd>{{ browser().doNotTrack }}</dd>
+          <dt>User Agent</dt>
+          <dd class="wrap-text">{{ browser().userAgent }}</dd>
+        </dl>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Network Information -->
+    <mat-card class="info-card">
+      <mat-card-header>
+        <mat-icon mat-card-avatar class="card-icon">wifi</mat-icon>
+        <mat-card-title>Network Info</mat-card-title>
+        <mat-card-subtitle>navigator.connection</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        @if (network().supported) {
+          <dl class="info-list">
+            <dt>Effective Type</dt>
+            <dd>{{ network().effectiveType }}</dd>
+            <dt>Downlink</dt>
+            <dd>{{ network().downlink !== null ? (network().downlink + ' Mbps') : 'N/A' }}</dd>
+            <dt>RTT</dt>
+            <dd>{{ network().rtt !== null ? (network().rtt + ' ms') : 'N/A' }}</dd>
+            <dt>Save Data</dt>
+            <dd>{{ network().saveData ? 'Yes' : 'No' }}</dd>
+          </dl>
+        } @else {
+          <p class="muted-text">Network Information API is not supported in this browser.</p>
+        }
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Battery Status -->
+    <mat-card class="info-card">
+      <mat-card-header>
+        <mat-icon mat-card-avatar class="card-icon">battery_full</mat-icon>
+        <mat-card-title>Battery Status</mat-card-title>
+        <mat-card-subtitle>navigator.getBattery()</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        @if (battery().supported) {
+          <dl class="info-list">
+            <dt>Level</dt>
+            <dd>{{ battery().level }}%</dd>
+            <dt>Charging</dt>
+            <dd>{{ battery().charging ? 'Yes' : 'No' }}</dd>
+            <dt>Charge Time</dt>
+            <dd>{{ battery().chargingTime !== null ? (battery().chargingTime + ' s') : 'N/A' }}</dd>
+            <dt>Discharge Time</dt>
+            <dd>{{ battery().dischargingTime !== null ? (battery().dischargingTime + ' s') : 'N/A' }}</dd>
+          </dl>
+        } @else {
+          <p class="muted-text">Battery Status API is not supported or unavailable in this browser.</p>
+        }
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Preferences & Storage -->
+    <mat-card class="info-card">
+      <mat-card-header>
+        <mat-icon mat-card-avatar class="card-icon">tune</mat-icon>
+        <mat-card-title>Preferences &amp; Storage</mat-card-title>
+        <mat-card-subtitle>matchMedia &amp; navigator.storage</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <dl class="info-list">
+          <dt>Color Scheme</dt>
+          <dd>{{ preferences().colorScheme }}</dd>
+          <dt>Reduced Motion</dt>
+          <dd>{{ preferences().reducedMotion ? 'Preferred' : 'No preference' }}</dd>
+          <dt>Storage Used</dt>
+          <dd>{{ preferences().storageSupported && preferences().storageUsageMb !== null ? (preferences().storageUsageMb + ' MB') : 'N/A' }}</dd>
+          <dt>Storage Quota</dt>
+          <dd>{{ preferences().storageSupported && preferences().storageQuotaMb !== null ? (preferences().storageQuotaMb + ' MB') : 'N/A' }}</dd>
+        </dl>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Clipboard Quick Test -->
+    <mat-card class="info-card">
+      <mat-card-header>
+        <mat-icon mat-card-avatar class="card-icon">content_paste</mat-icon>
+        <mat-card-title>Clipboard</mat-card-title>
+        <mat-card-subtitle>navigator.clipboard</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        @if (clipboardError(); as err) {
+          <p class="error-text">{{ err }}</p>
+        }
+        @if (clipboardText() !== null) {
+          <pre class="clipboard-preview">{{ clipboardText() || '(empty clipboard)' }}</pre>
+        } @else if (!clipboardError()) {
+          <p class="muted-text">Read text from your clipboard (requires browser permission).</p>
+        }
+      </mat-card-content>
+      <mat-card-actions>
+        <button mat-button (click)="readClipboard()" [disabled]="!clipboardSupported">
+          <mat-icon>content_paste_go</mat-icon>
+          Read Clipboard
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+</div>

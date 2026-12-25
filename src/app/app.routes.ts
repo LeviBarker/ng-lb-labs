@@ -6,6 +6,7 @@ import {HomeschoolComponent} from './routes/homeschool/homeschool.component';
 import {SubjectDetailComponent} from './routes/subject-detail/subject-detail.component';
 import {PersonalDashboardComponent} from './routes/personal-dashboard/personal-dashboard.component';
 import {HomeschoolListComponent} from './routes/homeschool-list/homeschool-list.component';
+import {BrowserInfoComponent} from './routes/browser-info/browser-info.component';
 
 export const routes: Routes = [
   {
@@ -26,6 +27,10 @@ export const routes: Routes = [
   {
     path: 'personal-dashboard',
     component: PersonalDashboardComponent,
+  },
+  {
+    path: 'browser-info',
+    component: BrowserInfoComponent,
   },
   {
     path: '',
@@ -49,6 +54,10 @@ export const visibleRoutes: VisibleRoute[] = [
     title: 'Homeschool App',
     path: './homeschool',
     protected: true
+  },
+  {
+    title: 'Browser Info Lab',
+    path: './browser-info'
   },
   {
     title: '404 Page',
