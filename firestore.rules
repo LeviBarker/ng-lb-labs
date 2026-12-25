@@ -1,0 +1,414 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file covers both the per-user Garden Planner
+// collections and the existing ng-lb-labs Homeschool collections:
+//
+// --- Garden Planner (per-user, strict owner-only) ---
+//
+// Collection: users/{userId}
+// Document ID: Firebase Auth UID
+// Fields:
+//   - displayName: string (required, 1..80 chars)
+//   - email: string (optional, <= 254 chars, valid email format if non-empty) - PII, owner-only
+//   - zone: string (optional, 0..20 chars) - USDA hardiness zone
+//   - updatedAt: timestamp (required)
+//
+// Subcollection: users/{userId}/beds/{bedId}
+// Document ID: auto-generated or client-assigned bed ID
+// Fields:
+//   - name: string (required, 1..80 chars)
+//   - description: string (optional, 0..300 chars)
+//   - rows: int (required, 1..12)
+//   - cols: int (required, 1..12)
+//   - sunExposure: string enum (required, ['full-sun', 'partial-shade', 'full-shade'])
+//   - soilType: string enum (required, ['loamy', 'sandy', 'clay', 'raised-mix', 'compost-rich'])
+//   - cells: map (optional, <= 144 keys)
+//   - createdAt: timestamp (required, immutable on update)
+//   - updatedAt: timestamp (required)
+//
+// Subcollection: users/{userId}/plants/{plantId}
+// Document ID: auto-generated or client-assigned plant ID
+// Fields:
+//   - name: string (required, 1..80 chars)
+//   - scientificName: string (optional, 0..120 chars)
+//   - category: string enum (required, ['vegetable', 'herb', 'flower', 'fruit'])
+//   - sun: string enum (required, ['full-sun', 'partial-shade', 'full-shade'])
+//   - waterFrequencyDays: int (required, 1..30)
+//   - daysToHarvest: int (required, 1..365)
+//   - spacingPerSqFt: int (required, 1..36)
+//   - companions: list (required, <= 30 items)
+//   - avoid: list (required, <= 30 items)
+//   - color: string (required, 0..20 chars)
+//   - icon: string (required, 0..40 chars)
+//   - imageUrl: string (optional, 0..500 chars, empty string or http/https URL)
+//   - season: string enum (required, ['spring', 'summer', 'fall', 'winter', 'all-season'])
+//   - notes: string (optional, 0..500 chars)
+//   - isCustom: bool (required)
+//   - createdAt: timestamp (required, immutable on update)
+//
+// Subcollection: users/{userId}/tasks/{taskId}
+// Document ID: auto-generated or client-assigned task ID
+// Fields:
+//   - title: string (required, 1..120 chars)
+//   - type: string enum (required, ['water', 'fertilize', 'prune', 'harvest', 'plant', 'pest-control', 'other'])
+//   - dueDate: string (required, exactly 10 chars, YYYY-MM-DD format)
+//   - bedId: string (optional, 0..128 chars)
+//   - plantName: string (optional, 0..80 chars)
+//   - priority: string enum (required, ['low', 'medium', 'high'])
+//   - completed: bool (required)
+//   - completedAt: timestamp or null (optional)
+//   - notes: string (optional, 0..400 chars)
+//   - createdAt: timestamp (required, immutable on update)
+//
+// Subcollection: users/{userId}/journal/{entryId}
+// Document ID: auto-generated or client-assigned entry ID
+// Fields:
+//   - title: string (required, 1..120 chars)
+//   - date: string (required, exactly 10 chars, YYYY-MM-DD format)
+//   - entryType: string enum (required, ['observation', 'harvest', 'weather', 'soil', 'milestone'])
+//   - bedId: string (optional, 0..128 chars)
+//   - plantName: string (optional, 0..80 chars)
+//   - harvestAmount: string (optional, 0..80 chars)
+//   - notes: string (required, 0..1500 chars)
+//   - createdAt: timestamp (required, immutable on update)
+//
+// --- ng-lb-labs Homeschool Collections ---
+//
+// Collection: subjects/{subjectId}
+// Document ID: auto-generated
+// Fields:
+//   - id: string (optional, 0..128 chars)
+//   - uid: string (required, 1..128 chars, must match request.auth.uid, immutable on update)
+//   - title: string (optional, 0..200 chars)
+//   - grade: string (optional, 0..50 chars)
+//   - lastUpdated: timestamp, string (<= 64 chars), or null (optional)
+//
+// Collection: homeschool_records/{recordId}
+// Document ID: auto-generated
+// Fields:
+//   - id: string (optional, 0..128 chars)
+//   - uid: string (required, 1..128 chars, must match request.auth.uid, immutable on update)
+//   - name: string (optional, 0..200 chars)
+//   - date: string (required, 1..64 chars, ISO date or datetime string)
+//   - standardsCoding: list (required, <= 100 items)
+//   - attachmentUrl: string or null (optional, 0..1000 chars, empty string or http/https URL)
+//   - description: string or null (optional, 0..5000 chars)
+//
+// Collection: homeschool_standards/{standardId}
+// Document ID: reference standard ID
+// Access: public read-only reference data (loaded in AppComponent.ngOnInit before login).
+// Writes denied for all clients.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && resource.data.uid == request.auth.uid;
+    }
+
+    function isIncomingDocOwner() {
+      return isAuthenticated() && request.resource.data.uid == request.auth.uid;
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isStringInRange(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptionalStringInRange(data, field, minLen, maxLen) {
+      return !(field in data) || isStringInRange(data[field], minLen, maxLen);
+    }
+
+    function isOptionalNullableStringInRange(data, field, minLen, maxLen) {
+      return !(field in data) || data[field] == null || isStringInRange(data[field], minLen, maxLen);
+    }
+
+    function isIntInRange(val, minVal, maxVal) {
+      return val is int && val >= minVal && val <= maxVal;
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() <= 254 &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    // Validates YYYY-MM-DD format only (does not validate calendar dates like Feb 31).
+    function isValidIsoDate(dateStr) {
+      return dateStr is string &&
+        dateStr.size() == 10 &&
+        dateStr.matches("^\\d{4}-\\d{2}-\\d{2}$");
+    }
+
+    function isValidList(listVal, maxSize) {
+      return listVal is list && listVal.size() <= maxSize;
+    }
+
+    function isValidOptionalTimestampOrNull(data, field) {
+      return !(field in data) || data[field] == null || data[field] is timestamp;
+    }
+
+    function isValidOptionalUrl(data, field, maxLen) {
+      return !(field in data) ||
+        (data[field] is string &&
+          data[field].size() <= maxLen &&
+          (data[field] == '' || data[field].matches("^https?://.+")));
+    }
+
+    function isValidOptionalNullableUrl(data, field, maxLen) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is string &&
+          data[field].size() <= maxLen &&
+          (data[field] == '' || data[field].matches("^https?://.+")));
+    }
+
+    // ===============================================================
+    // Domain Validators (enforced on BOTH create and update)
+    // ===============================================================
+
+    function isValidUserProfile(data) {
+      let required = ['displayName', 'updatedAt'];
+      let allowed = ['displayName', 'email', 'zone', 'updatedAt'];
+      return hasRequiredFields(data, required) &&
+        hasOnlyAllowedFields(data, allowed) &&
+        isStringInRange(data.displayName, 1, 80) &&
+        (!('email' in data) || data.email == '' || isValidEmail(data.email)) &&
+        isOptionalStringInRange(data, 'zone', 0, 20) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBed(data) {
+      let required = ['name', 'rows', 'cols', 'sunExposure', 'soilType', 'createdAt', 'updatedAt'];
+      let allowed = ['name', 'description', 'rows', 'cols', 'sunExposure', 'soilType', 'cells', 'createdAt', 'updatedAt'];
+      let sunValues = ['full-sun', 'partial-shade', 'full-shade'];
+      let soilValues = ['loamy', 'sandy', 'clay', 'raised-mix', 'compost-rich'];
+      return hasRequiredFields(data, required) &&
+        hasOnlyAllowedFields(data, allowed) &&
+        isStringInRange(data.name, 1, 80) &&
+        isOptionalStringInRange(data, 'description', 0, 300) &&
+        isIntInRange(data.rows, 1, 12) &&
+        isIntInRange(data.cols, 1, 12) &&
+        data.sunExposure in sunValues &&
+        data.soilType in soilValues &&
+        (!('cells' in data) || (data.cells is map && data.cells.size() <= 144)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPlant(data) {
+      let required = [
+        'name', 'category', 'sun', 'waterFrequencyDays', 'daysToHarvest',
+        'spacingPerSqFt', 'companions', 'avoid', 'color', 'icon',
+        'season', 'isCustom', 'createdAt'
+      ];
+      let allowed = [
+        'name', 'scientificName', 'category', 'sun', 'waterFrequencyDays',
+        'daysToHarvest', 'spacingPerSqFt', 'companions', 'avoid', 'color',
+        'icon', 'imageUrl', 'season', 'notes', 'isCustom', 'createdAt'
+      ];
+      let categories = ['vegetable', 'herb', 'flower', 'fruit'];
+      let sunValues = ['full-sun', 'partial-shade', 'full-shade'];
+      let seasons = ['spring', 'summer', 'fall', 'winter', 'all-season'];
+      return hasRequiredFields(data, required) &&
+        hasOnlyAllowedFields(data, allowed) &&
+        isStringInRange(data.name, 1, 80) &&
+        isOptionalStringInRange(data, 'scientificName', 0, 120) &&
+        data.category in categories &&
+        data.sun in sunValues &&
+        isIntInRange(data.waterFrequencyDays, 1, 30) &&
+        isIntInRange(data.daysToHarvest, 1, 365) &&
+        isIntInRange(data.spacingPerSqFt, 1, 36) &&
+        isValidList(data.companions, 30) &&
+        isValidList(data.avoid, 30) &&
+        isStringInRange(data.color, 0, 20) &&
+        isStringInRange(data.icon, 0, 40) &&
+        isValidOptionalUrl(data, 'imageUrl', 500) &&
+        data.season in seasons &&
+        isOptionalStringInRange(data, 'notes', 0, 500) &&
+        data.isCustom is bool &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidTask(data) {
+      let required = ['title', 'type', 'dueDate', 'priority', 'completed', 'createdAt'];
+      let allowed = [
+        'title', 'type', 'dueDate', 'bedId', 'plantName',
+        'priority', 'completed', 'completedAt', 'notes', 'createdAt'
+      ];
+      let taskTypes = ['water', 'fertilize', 'prune', 'harvest', 'plant', 'pest-control', 'other'];
+      let priorities = ['low', 'medium', 'high'];
+      return hasRequiredFields(data, required) &&
+        hasOnlyAllowedFields(data, allowed) &&
+        isStringInRange(data.title, 1, 120) &&
+        data.type in taskTypes &&
+        isValidIsoDate(data.dueDate) &&
+        isOptionalStringInRange(data, 'bedId', 0, 128) &&
+        isOptionalStringInRange(data, 'plantName', 0, 80) &&
+        data.priority in priorities &&
+        data.completed is bool &&
+        isValidOptionalTimestampOrNull(data, 'completedAt') &&
+        isOptionalStringInRange(data, 'notes', 0, 400) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidJournalEntry(data) {
+      let required = ['title', 'date', 'entryType', 'notes', 'createdAt'];
+      let allowed = [
+        'title', 'date', 'entryType', 'bedId', 'plantName',
+        'harvestAmount', 'notes', 'createdAt'
+      ];
+      let entryTypes = ['observation', 'harvest', 'weather', 'soil', 'milestone'];
+      return hasRequiredFields(data, required) &&
+        hasOnlyAllowedFields(data, allowed) &&
+        isStringInRange(data.title, 1, 120) &&
+        isValidIsoDate(data.date) &&
+        data.entryType in entryTypes &&
+        isOptionalStringInRange(data, 'bedId', 0, 128) &&
+        isOptionalStringInRange(data, 'plantName', 0, 80) &&
+        isOptionalStringInRange(data, 'harvestAmount', 0, 80) &&
+        isStringInRange(data.notes, 0, 1500) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidSubject(data) {
+      let required = ['uid'];
+      let allowed = ['id', 'uid', 'title', 'grade', 'lastUpdated'];
+      return hasRequiredFields(data, required) &&
+        hasOnlyAllowedFields(data, allowed) &&
+        isStringInRange(data.uid, 1, 128) &&
+        isOptionalStringInRange(data, 'id', 0, 128) &&
+        isOptionalStringInRange(data, 'title', 0, 200) &&
+        isOptionalStringInRange(data, 'grade', 0, 50) &&
+        (!('lastUpdated' in data) ||
+          data.lastUpdated == null ||
+          data.lastUpdated is timestamp ||
+          isStringInRange(data.lastUpdated, 0, 64));
+    }
+
+    function isValidHomeschoolRecord(data) {
+      let required = ['uid', 'date', 'standardsCoding'];
+      let allowed = ['id', 'uid', 'name', 'date', 'standardsCoding', 'attachmentUrl', 'description'];
+      return hasRequiredFields(data, required) &&
+        hasOnlyAllowedFields(data, allowed) &&
+        isStringInRange(data.uid, 1, 128) &&
+        isOptionalStringInRange(data, 'id', 0, 128) &&
+        isOptionalStringInRange(data, 'name', 0, 200) &&
+        isStringInRange(data.date, 1, 64) &&
+        isValidList(data.standardsCoding, 100) &&
+        isValidOptionalNullableUrl(data, 'attachmentUrl', 1000) &&
+        isOptionalNullableStringInRange(data, 'description', 0, 5000);
+    }
+
+    // ===============================================================
+    // Garden Planner Collection Rules (strict owner-only access)
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUserProfile(request.resource.data);
+      allow update: if isOwner(userId) && isValidUserProfile(request.resource.data);
+      allow delete: if isOwner(userId);
+
+      match /beds/{bedId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidBed(request.resource.data);
+        allow update: if isOwner(userId) &&
+          isValidBed(request.resource.data) &&
+          areImmutableFieldsUnchanged(['createdAt']);
+        allow delete: if isOwner(userId);
+      }
+
+      match /plants/{plantId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidPlant(request.resource.data);
+        allow update: if isOwner(userId) &&
+          isValidPlant(request.resource.data) &&
+          areImmutableFieldsUnchanged(['createdAt']);
+        allow delete: if isOwner(userId);
+      }
+
+      match /tasks/{taskId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidTask(request.resource.data);
+        allow update: if isOwner(userId) &&
+          isValidTask(request.resource.data) &&
+          areImmutableFieldsUnchanged(['createdAt']);
+        allow delete: if isOwner(userId);
+      }
+
+      match /journal/{entryId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidJournalEntry(request.resource.data);
+        allow update: if isOwner(userId) &&
+          isValidJournalEntry(request.resource.data) &&
+          areImmutableFieldsUnchanged(['createdAt']);
+        allow delete: if isOwner(userId);
+      }
+    }
+
+    // ===============================================================
+    // ng-lb-labs Homeschool Collection Rules
+    // ===============================================================
+
+    match /subjects/{subjectId} {
+      allow read: if isDocOwner();
+      allow create: if isIncomingDocOwner() && isValidSubject(request.resource.data);
+      allow update: if isDocOwner() &&
+        isIncomingDocOwner() &&
+        areImmutableFieldsUnchanged(['uid']) &&
+        isValidSubject(request.resource.data);
+      allow delete: if isDocOwner();
+    }
+
+    match /homeschool_records/{recordId} {
+      allow read: if isDocOwner();
+      allow create: if isIncomingDocOwner() && isValidHomeschoolRecord(request.resource.data);
+      allow update: if isDocOwner() &&
+        isIncomingDocOwner() &&
+        areImmutableFieldsUnchanged(['uid']) &&
+        isValidHomeschoolRecord(request.resource.data);
+      allow delete: if isDocOwner();
+    }
+
+    // Public read-only reference data loaded on startup before login
+    match /homeschool_standards/{standardId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Default deny for everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
