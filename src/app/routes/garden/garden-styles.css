@@ -1,0 +1,280 @@
+/* Scoped dark Material 3 styles for the /garden route under ng-lb-labs */
+
+.garden-scope {
+  --g-surface: var(--mat-sys-surface-container, #1e2025);
+  --g-surface-low: var(--mat-sys-surface-container-low, #181a1f);
+  --g-surface-high: var(--mat-sys-surface-container-high, #282b31);
+  --g-border: var(--mat-sys-outline-variant, #3b3f47);
+  --g-border-strong: var(--mat-sys-outline, #585d68);
+  --g-text: var(--mat-sys-on-surface, #e4e6eb);
+  --g-text-muted: var(--mat-sys-on-surface-variant, #a9aeb8);
+  --g-sage: #6cc992;
+  --g-sage-soft: rgba(108, 201, 146, 0.16);
+  --g-terra: #e5936d;
+  --g-terra-soft: rgba(229, 147, 109, 0.18);
+  --g-amber: #e2b857;
+  --g-amber-soft: rgba(226, 184, 87, 0.16);
+  --g-danger: #f28b82;
+  --g-danger-soft: rgba(242, 139, 130, 0.18);
+  --g-radius: 14px;
+
+  max-width: 1240px;
+  margin: 0 auto;
+  padding-bottom: 40px;
+  color: var(--g-text);
+}
+
+.g-page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.g-page-header h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.2vw, 1.95rem);
+  font-weight: 500;
+  color: var(--g-text);
+}
+
+.g-page-header p {
+  margin: 4px 0 0;
+  font-size: 0.92rem;
+  color: var(--g-text-muted);
+}
+
+.g-card {
+  background: var(--g-surface);
+  border: 1px solid var(--g-border);
+  border-radius: var(--g-radius);
+}
+
+.g-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 500;
+  background: var(--g-surface-high);
+  color: var(--g-text-muted);
+}
+
+.g-chip mat-icon {
+  font-size: 14px;
+  width: 14px;
+  height: 14px;
+}
+
+.g-chip.sage { background: var(--g-sage-soft); color: var(--g-sage); }
+.g-chip.terracotta { background: var(--g-terra-soft); color: var(--g-terra); }
+.g-chip.amber { background: var(--g-amber-soft); color: var(--g-amber); }
+.g-chip.danger { background: var(--g-danger-soft); color: var(--g-danger); }
+
+.g-empty {
+  text-align: center;
+  padding: 40px 20px;
+  background: var(--g-surface);
+  border: 1px dashed var(--g-border-strong);
+  border-radius: var(--g-radius);
+  color: var(--g-text-muted);
+}
+
+.g-empty mat-icon {
+  font-size: 38px;
+  width: 38px;
+  height: 38px;
+  color: var(--g-sage);
+  margin-bottom: 8px;
+}
+
+.g-empty h3 { margin: 0 0 6px; color: var(--g-text); }
+.g-empty p { margin: 0 0 16px; font-size: 0.9rem; }
+
+.g-filter-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.g-filter-chip {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--g-border);
+  background: var(--g-surface);
+  color: var(--g-text-muted);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.g-filter-chip:hover {
+  border-color: var(--g-border-strong);
+  color: var(--g-text);
+}
+
+.g-filter-chip.active {
+  background: var(--mat-sys-primary-container);
+  border-color: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary-container);
+}
+
+/* Shared dialog form grid (works inside CDK overlay outside .garden-scope) */
+.g-dialog-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+  padding-top: 8px;
+}
+
+.g-dialog-grid .span-2 { grid-column: 1 / -1; }
+.g-dialog-grid mat-form-field { width: 100%; }
+
+@media (max-width: 600px) {
+  .g-dialog-grid { grid-template-columns: 1fr; }
+}
+
+/* Garden bed grid */
+.g-soil-frame {
+  padding: 14px;
+  border-radius: 14px;
+  background: #23201b;
+  border: 4px solid #4c4032;
+  overflow-x: auto;
+}
+
+.g-bed-grid {
+  display: grid;
+  gap: 10px;
+  min-width: fit-content;
+}
+
+.g-grid-cell {
+  position: relative;
+  min-height: 124px;
+  padding: 14px 10px 10px;
+  border-radius: 12px;
+  border: 1.5px dashed rgba(255, 255, 255, 0.16);
+  background: #2c2822;
+  color: var(--mat-sys-on-surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: center;
+  transition: transform 120ms ease, border-color 120ms ease, background 120ms ease;
+}
+
+.g-grid-cell:hover {
+  transform: translateY(-2px);
+  border-color: var(--mat-sys-primary);
+  background: #333029;
+}
+
+.g-grid-cell.occupied {
+  background: var(--mat-sys-surface-container-high, #282b31);
+  border-style: solid;
+  border-color: var(--mat-sys-outline-variant, #3b3f47);
+}
+
+.g-grid-cell.conflict {
+  border-color: #f28b82;
+}
+
+.g-plant-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2.5px solid var(--mat-sys-outline-variant);
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-weight: 600;
+  font-size: 1.15rem;
+}
+
+.g-plant-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.g-compat-badge {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  color: #111;
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+.g-compat-badge.good { background: #6cc992; }
+.g-compat-badge.avoid { background: #f28b82; }
+
+/* Bed cell dialog footer responsive layout */
+.g-cell-dialog-actions {
+  display: flex !important;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 24px 18px !important;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+}
+
+.g-cell-primary-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 520px) {
+  .g-cell-dialog-actions {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px 16px 16px !important;
+    gap: 8px;
+  }
+
+  .g-cell-primary-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 8px;
+  }
+
+  .g-cell-dialog-actions button {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+.g-alert {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 0.84rem;
+}
+
+.g-alert.good { background: rgba(108, 201, 146, 0.16); color: #8ee0ad; }
+.g-alert.avoid { background: rgba(242, 139, 130, 0.18); color: #f7a7a0; }
+.g-alert mat-icon { font-size: 18px; width: 18px; height: 18px; flex-shrink: 0; }
