@@ -40,15 +40,18 @@ interface GardenNavItem {
           }
         </nav>
 
-        <span class="garden-sync-pill" [class.live]="store.isCloudActive()">
-          <mat-icon>{{ store.isCloudActive() ? 'cloud_done' : 'offline_bolt' }}</mat-icon>
-          {{ store.isCloudActive() ? 'Firestore Sync' : 'Local Demo' }}
-        </span>
       </div>
 
       <main class="garden-outlet">
         <router-outlet />
       </main>
+
+      <footer class="garden-footer">
+        <span class="garden-sync-pill" [class.live]="store.isCloudActive()">
+          <mat-icon>{{ store.isCloudActive() ? 'cloud_done' : 'offline_bolt' }}</mat-icon>
+          {{ store.isCloudActive() ? 'Cloud Sync' : 'Local Sync' }}
+        </span>
+      </footer>
     </div>
   `,
   styles: [`
@@ -106,6 +109,14 @@ interface GardenNavItem {
       font-weight: 700;
       display: grid;
       place-items: center;
+    }
+
+    .garden-footer {
+      display: flex;
+      justify-content: flex-end;
+      padding-top: 16px;
+      margin-top: 24px;
+      border-top: 1px solid var(--mat-sys-outline-variant);
     }
 
     .garden-sync-pill {
