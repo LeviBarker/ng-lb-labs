@@ -214,13 +214,23 @@ export class GardenBedsComponent {
       .subscribe(async (result) => {
         if (!result) return;
         if (result.action === 'clear') {
-          await this.store.updateBedCell(bed.id, slot.key, null);
-          this.snackBar.open(`Cleared Row ${slot.row + 1}, Col ${slot.col + 1}`, 'OK', { duration: 2000 });
+          try {
+            await this.store.updateBedCell(bed.id, slot.key, null);
+            this.snackBar.open(`Cleared Row ${slot.row + 1}, Col ${slot.col + 1}`, 'OK', { duration: 2000 });
+          } catch (err) {
+            console.error('Failed to clear garden square', err);
+            this.snackBar.open('Could not clear square. Please try again.', 'OK', { duration: 3500 });
+          }
           return;
         }
-        await this.store.updateBedCell(bed.id, slot.key, result.cell);
-        const name = this.store.plantMap().get(result.cell.plantId)?.name ?? 'Plant';
-        this.snackBar.open(`Saved ${name} at Row ${slot.row + 1}, Col ${slot.col + 1}`, 'OK', { duration: 2200 });
+        try {
+          await this.store.updateBedCell(bed.id, slot.key, result.cell);
+          const name = this.store.plantMap().get(result.cell.plantId)?.name ?? 'Plant';
+          this.snackBar.open(`Saved ${name} at Row ${slot.row + 1}, Col ${slot.col + 1}`, 'OK', { duration: 2200 });
+        } catch (err) {
+          console.error('Failed to save garden square', err);
+          this.snackBar.open('Could not save square. Please try again.', 'OK', { duration: 3500 });
+        }
       });
   }
 

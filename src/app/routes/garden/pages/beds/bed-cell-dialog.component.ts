@@ -204,9 +204,16 @@ export class BedCellDialogComponent {
   save(): void {
     const id = this.plantId();
     if (!id || !this.plantedDate) return;
+    const trimmedNotes = this.notes.trim();
+    const cell: BedCell = {
+      plantId: id,
+      plantedDate: this.plantedDate,
+      status: this.status,
+      ...(trimmedNotes ? { notes: trimmedNotes } : {}),
+    };
     this.dialogRef.close({
       action: 'save',
-      cell: { plantId: id, plantedDate: this.plantedDate, status: this.status, notes: this.notes.trim() || undefined },
+      cell,
     });
   }
 

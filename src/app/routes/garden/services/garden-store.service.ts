@@ -44,6 +44,25 @@ function toIsoString(val: unknown): string {
   return new Date().toISOString();
 }
 
+function sanitizeCells(cells: Record<string, BedCell> | undefined): Record<string, BedCell> {
+  const out: Record<string, BedCell> = {};
+  if (!cells) return out;
+  for (const [key, cell] of Object.entries(cells)) {
+    if (!cell || !cell.plantId) continue;
+    const clean: BedCell = {
+      plantId: String(cell.plantId),
+      plantedDate: String(cell.plantedDate ?? new Date().toISOString().slice(0, 10)),
+      status: cell.status ?? 'seedling',
+    };
+    const trimmedNotes = typeof cell.notes === 'string' ? cell.notes.trim().slice(0, 300) : '';
+    if (trimmedNotes) {
+      clean.notes = trimmedNotes;
+    }
+    out[key] = clean;
+  }
+  return out;
+}
+
 export interface CompanionAlert {
   neighborName: string;
   relation: 'good' | 'avoid';
@@ -340,7 +359,7 @@ export class GardenStoreService {
         cols: Math.min(12, Math.max(1, Math.round(input.cols))),
         sunExposure: input.sunExposure,
         soilType: input.soilType,
-        cells: input.cells ?? {},
+        cells: sanitizeCells(input.cells),
         updatedAt: Timestamp.now(),
       };
       if (existing) {
