@@ -1,23 +1,37 @@
-import {Component, computed, input} from '@angular/core';
-import {getDownloadURL, getStorage, ref} from '@angular/fire/storage';
-import {AsyncPipe} from '@angular/common';
+import {Component, computed, input, signal} from '@angular/core';
+
+const VIDEO_EXTENSION_REGEX = /\.(mp4|webm|mov|ogg|m4v|quicktime)(?:$|[?#])/i;
 
 @Component({
   selector: 'app-firebase-image',
-  imports: [
-    AsyncPipe
-  ],
   templateUrl: './firebase-image.component.html',
   standalone: true,
   styleUrl: './firebase-image.component.css'
 })
 export class FirebaseImageComponent {
-  // storage = getStorage();
   url = input<string | null | undefined>();
+  alt = input<string>('Attachment');
 
-  // downloadUrl = computed(async () => {
-  //   const url = this.url();
-  //   return url ? await getDownloadURL(ref(this.storage, url)) : Promise.resolve('')
-  // })
+  private readonly erroredUrl = signal<string | null>(null);
+  hasError = computed(() => {
+    const currentUrl = this.url();
+    return Boolean(currentUrl && this.erroredUrl() === currentUrl);
+  });
 
+  isVideo = computed(() => {
+    const rawUrl = this.url();
+    if (!rawUrl) {
+      return false;
+    }
+    try {
+      const decoded = decodeURIComponent(rawUrl);
+      return VIDEO_EXTENSION_REGEX.test(decoded);
+    } catch {
+      return VIDEO_EXTENSION_REGEX.test(rawUrl);
+    }
+  });
+
+  onError() {
+    this.erroredUrl.set(this.url() ?? null);
+  }
 }
