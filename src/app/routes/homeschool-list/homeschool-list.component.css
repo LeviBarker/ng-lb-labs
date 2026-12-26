@@ -1,0 +1,112 @@
+.feed-page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-bottom: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.page-header,
+.header-left,
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.page-header {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.header-left h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+.subtitle {
+  margin: 2px 0 0;
+  font-size: 0.875rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.search-field {
+  width: 100%;
+  max-width: 480px;
+}
+
+.feed-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.record-card {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.record-header {
+  padding-bottom: 12px;
+}
+
+.record-media {
+  padding: 0 16px 16px;
+}
+
+.record-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 0;
+}
+
+.record-description {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  color: var(--mat-sys-on-surface);
+}
+
+.standards-list {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.state-card mat-card-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 40px 24px;
+}
+
+.state-card mat-icon {
+  width: 40px;
+  height: 40px;
+  font-size: 40px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.state-card h2 {
+  margin: 4px 0 0;
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+.state-card p {
+  margin: 0 0 8px;
+  font-size: 0.9rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.error-card mat-icon {
+  color: var(--mat-sys-error);
+}

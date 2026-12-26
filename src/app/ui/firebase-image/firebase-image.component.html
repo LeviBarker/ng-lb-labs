@@ -1,1 +1,19 @@
-<img [src]="url()" style="width: 100%" />
+@if (url(); as mediaUrl) {
+  @if (hasError()) {
+    <div class="media-fallback">Unable to load media</div>
+  } @else if (isVideo()) {
+    <video class="media-element" controls preload="metadata" (error)="onError()">
+      <source [src]="mediaUrl" />
+    </video>
+  } @else {
+    <a class="media-link" [href]="mediaUrl" target="_blank" rel="noopener noreferrer">
+      <img
+        class="media-element"
+        [src]="mediaUrl"
+        [alt]="alt()"
+        loading="lazy"
+        (error)="onError()"
+      />
+    </a>
+  }
+}

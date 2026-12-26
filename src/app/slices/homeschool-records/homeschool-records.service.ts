@@ -6,13 +6,15 @@ import {
   Firestore,
   QueryDocumentSnapshot,
   SnapshotOptions,
-  addDoc
+  addDoc,
+  query,
+  where
 } from '@angular/fire/firestore';
 import {inject, Injectable} from '@angular/core';
 import {HomeschoolRecord} from '../../models/homeschool-record';
 import {LoginStore} from '../login/login.store';
 import {getDownloadURL, getStorage, ref} from '@angular/fire/storage';
-import {map} from 'rxjs';
+import {map, Observable} from 'rxjs';
 
 const converter = {
   toFirestore(record: HomeschoolRecord): DocumentData {
@@ -43,6 +45,11 @@ export class HomeschoolRecordsService {
 
   getAll() {
     return collectionData(this.collection.withConverter(converter));
+  }
+
+  getByUser(uid: string): Observable<HomeschoolRecord[]> {
+    const userQuery = query(this.collection.withConverter(converter), where('uid', '==', uid));
+    return collectionData(userQuery);
   }
 
 

@@ -1,15 +1,119 @@
-<button mat-button (click)="goToAdd()">Add</button>
-<div style="display: flex; gap: 8px; flex-wrap: wrap; padding-top: 16px;">
-  @for (record of records$ | async; track record['id']) {
-  <mat-card style="flex: 1 1 auto; width: 320px;">
-    <mat-card-header>
-      <mat-card-title>{{record?.name}}</mat-card-title>
-      <mat-card-subtitle>{{record?.date | date}}</mat-card-subtitle>
-    </mat-card-header>
-    <section style="margin-top: 16px;">
-      <app-firebase-image [url]="record.attachmentUrl" />
+<section class="feed-page">
+  <header class="page-header">
+    <div class="header-left">
+      <button mat-icon-button (click)="goHome()" aria-label="Back to home">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <div>
+        <h1>Homeschool Feed</h1>
+        <p class="subtitle">{{ subtitle() }}</p>
+      </div>
+    </div>
 
-    </section>
-  </mat-card>
+    <div class="header-actions">
+      <button mat-flat-button color="primary" (click)="goToAdd()">
+        <mat-icon>add</mat-icon>
+        <span>Upload assignment</span>
+      </button>
+    </div>
+  </header>
+
+  @if (isLoading()) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
   }
-</div>
+
+  @if (loadError(); as errorMessage) {
+    <mat-card class="state-card error-card">
+      <mat-card-content>
+        <mat-icon>error_outline</mat-icon>
+        <p>{{ errorMessage }}</p>
+      </mat-card-content>
+    </mat-card>
+  } @else if (!isLoading() && records().length === 0) {
+    <mat-card class="state-card empty-card">
+      <mat-card-content>
+        <mat-icon>school</mat-icon>
+        <h2>No assignments yet</h2>
+        <p>Uploaded homeschool assignments will show up here.</p>
+        <button mat-flat-button color="primary" (click)="goToAdd()">
+          <mat-icon>upload</mat-icon>
+          <span>Upload first assignment</span>
+        </button>
+      </mat-card-content>
+    </mat-card>
+  } @else {
+    @if (records().length > 0) {
+      <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
+        <mat-icon matPrefix>search</mat-icon>
+        <mat-label>Filter by title, description, or standard</mat-label>
+        <input
+          matInput
+          type="text"
+          [value]="searchQuery()"
+          (input)="onSearchInput($event)"
+          placeholder="Search assignments"
+        />
+        @if (searchQuery()) {
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            (click)="clearSearch()"
+            aria-label="Clear search"
+          >
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+      </mat-form-field>
+    }
+
+    @if (!isLoading() && filteredRecords().length === 0) {
+      <mat-card class="state-card empty-card">
+        <mat-card-content>
+          <mat-icon>search_off</mat-icon>
+          <h2>No matching assignments</h2>
+          <p>Try a different search term or clear the filter.</p>
+          <button mat-stroked-button (click)="clearSearch()">Clear filter</button>
+        </mat-card-content>
+      </mat-card>
+    } @else {
+      <div class="feed-grid">
+        @for (record of filteredRecords(); track trackByRecord($index, record)) {
+          <mat-card class="record-card">
+            <mat-card-header class="record-header">
+              <mat-card-title>{{ record.name || 'Untitled assignment' }}</mat-card-title>
+              @if (record.date) {
+                <mat-card-subtitle>{{ record.date | date:'mediumDate' }}</mat-card-subtitle>
+              }
+            </mat-card-header>
+
+            @if (record.attachmentUrl) {
+              <div class="record-media">
+                <app-firebase-image
+                  [url]="record.attachmentUrl"
+                  [alt]="record.name || 'Assignment attachment'"
+                />
+              </div>
+            }
+
+            @if (record.description || hasStandards(record)) {
+              <mat-card-content class="record-body">
+                @if (record.description) {
+                  <p class="record-description">{{ record.description }}</p>
+                }
+
+                @if (hasStandards(record)) {
+                  <mat-chip-set class="standards-list" aria-label="Standards">
+                    @for (code of record.standardsCoding; track code) {
+                      <mat-chip [matTooltip]="standardTooltip(code)">{{ code }}</mat-chip>
+                    }
+                  </mat-chip-set>
+                }
+              </mat-card-content>
+            }
+          </mat-card>
+        }
+      </div>
+    }
+  }
+</section>
