@@ -1,0 +1,192 @@
+<div class="sustainable-buy-page">
+  <header class="page-header">
+    <div class="header-left">
+      <a mat-icon-button routerLink="/" aria-label="Back to home">
+        <mat-icon>arrow_back</mat-icon>
+      </a>
+      <div>
+        <h1>Sustainable Buying Lab</h1>
+        <p class="subtitle">As cheap as I can be without sacrificing life</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button mat-button (click)="toggleTree()">
+        <mat-icon>{{ treeExpanded() ? 'visibility_off' : 'account_tree' }}</mat-icon>
+        {{ treeExpanded() ? 'Hide Map' : 'Show Map' }}
+      </button>
+      <button mat-button (click)="restart()" [disabled]="history().length === 0 && currentNodeId() === 'need'">
+        <mat-icon>restart_alt</mat-icon>
+        Start Over
+      </button>
+    </div>
+  </header>
+
+  <section class="principles-banner" aria-label="Core philosophy">
+    <mat-icon class="principles-icon">eco</mat-icon>
+    <p>
+      Eliminate polluting products from production first. Prefer secondhand natural materials or recycle hard-core.
+    </p>
+  </section>
+
+  <mat-form-field appearance="outline" class="item-input">
+    <mat-label>What are you thinking about getting? (optional)</mat-label>
+    <input
+      matInput
+      type="text"
+      placeholder="e.g., cast iron skillet, winter coat, cordless drill"
+      [ngModel]="itemName()"
+      (ngModelChange)="itemName.set($event)"
+    />
+  </mat-form-field>
+
+  @if (history().length > 0) {
+    <nav class="journey-trail" aria-label="Decision path">
+      @for (entry of history(); track entry.nodeId; let i = $index) {
+        <button type="button" class="trail-chip" (click)="jumpTo(i)">
+          <span class="trail-step">{{ entry.questionTitle }}</span>
+          <span class="trail-answer">{{ entry.answerLabel }}</span>
+        </button>
+        <mat-icon class="trail-arrow" aria-hidden="true">chevron_right</mat-icon>
+      }
+      <span class="trail-current">
+        @if (currentNode().kind === 'question') {
+          {{ $any(currentNode()).stepNumber }}
+        } @else {
+          Result
+        }
+      </span>
+    </nav>
+  }
+
+  @if (currentNode(); as node) {
+    @if (node.kind === 'question') {
+      <mat-card class="decision-card">
+        <mat-card-header>
+          <mat-icon mat-card-avatar class="card-icon">{{ node.icon }}</mat-icon>
+          <mat-card-subtitle>{{ node.stepNumber }}</mat-card-subtitle>
+          <mat-card-title>{{ node.question }}</mat-card-title>
+        </mat-card-header>
+
+        <mat-card-content>
+          @if (lastNote(); as note) {
+            <p class="path-note">
+              <mat-icon>info</mat-icon>
+              <span>{{ note }}</span>
+            </p>
+          }
+
+          <p class="node-hint">{{ node.hint }}</p>
+
+          <ul class="tips-list">
+            @for (tip of node.tips; track tip) {
+              <li>{{ tip }}</li>
+            }
+          </ul>
+
+          <div class="options-grid">
+            @for (option of node.options; track option.nextId) {
+              <button
+                type="button"
+                class="option-button"
+                [class.option-primary]="option.tone === 'primary'"
+                [class.option-secondary]="option.tone === 'secondary'"
+                (click)="choose(option)"
+              >
+                <mat-icon class="option-icon">{{ option.icon }}</mat-icon>
+                <div class="option-text">
+                  <span class="option-label">{{ option.label }}</span>
+                  <span class="option-description">{{ option.description }}</span>
+                </div>
+              </button>
+            }
+          </div>
+        </mat-card-content>
+
+        @if (history().length > 0) {
+          <mat-card-actions>
+            <button mat-button (click)="goBack()">
+              <mat-icon>arrow_back</mat-icon>
+              Previous Step
+            </button>
+          </mat-card-actions>
+        }
+      </mat-card>
+    } @else {
+      <mat-card
+        class="decision-card outcome-card"
+        [class.outcome-positive]="node.tone === 'positive'"
+        [class.outcome-caution]="node.tone === 'caution'"
+        [class.outcome-neutral]="node.tone === 'neutral'"
+      >
+        <mat-card-header>
+          <mat-icon mat-card-avatar class="card-icon outcome-icon">{{ node.icon }}</mat-icon>
+          <mat-card-subtitle>
+            @if (itemName().trim()) {
+              Decision for "{{ itemName().trim() }}"
+            } @else {
+              Recommendation
+            }
+          </mat-card-subtitle>
+          <mat-card-title>{{ node.verdict }}</mat-card-title>
+        </mat-card-header>
+
+        <mat-card-content>
+          <h3 class="outcome-headline">{{ node.headline }}</h3>
+          <p class="node-hint">{{ node.summary }}</p>
+
+          <h4 class="next-steps-title">Next steps</h4>
+          <ul class="tips-list">
+            @for (step of node.nextSteps; track step) {
+              <li>{{ step }}</li>
+            }
+          </ul>
+        </mat-card-content>
+
+        <mat-card-actions class="outcome-actions">
+          <button mat-flat-button (click)="restart()">
+            <mat-icon>restart_alt</mat-icon>
+            Evaluate Another Item
+          </button>
+          <button mat-button (click)="goBack()">
+            <mat-icon>arrow_back</mat-icon>
+            Change Last Answer
+          </button>
+          <button mat-button (click)="copySummary()">
+            <mat-icon>content_copy</mat-icon>
+            Copy Summary
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    }
+  }
+
+  @if (treeExpanded()) {
+    <mat-card class="map-card">
+      <mat-card-header>
+        <mat-icon mat-card-avatar class="card-icon">account_tree</mat-icon>
+        <mat-card-title>Full Decision Tree</mat-card-title>
+        <mat-card-subtitle>Your active and visited steps are highlighted</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <ol class="tree-map">
+          @for (step of overviewSteps; track step.id) {
+            <li
+              class="tree-step"
+              [class.is-current]="currentNodeId() === step.id"
+              [class.is-visited]="visitedIds().has(step.id) && currentNodeId() !== step.id"
+            >
+              <span class="step-badge">{{ step.badge }}</span>
+              <div class="step-body">
+                <div class="step-label">{{ step.label }}</div>
+                <div class="step-branches">
+                  <span class="branch yes">Yes → {{ step.yesTarget }}</span>
+                  <span class="branch no">No → {{ step.noTarget }}</span>
+                </div>
+              </div>
+            </li>
+          }
+        </ol>
+      </mat-card-content>
+    </mat-card>
+  }
+</div>
