@@ -62,7 +62,9 @@
     @if (node.kind === 'question') {
       <mat-card class="decision-card">
         <mat-card-header>
-          <mat-icon mat-card-avatar class="card-icon">{{ node.icon }}</mat-icon>
+          <div mat-card-avatar class="card-icon">
+            <mat-icon>{{ node.icon }}</mat-icon>
+          </div>
           <mat-card-subtitle>{{ node.stepNumber }}</mat-card-subtitle>
           <mat-card-title>{{ node.question }}</mat-card-title>
         </mat-card-header>
@@ -119,7 +121,9 @@
         [class.outcome-neutral]="node.tone === 'neutral'"
       >
         <mat-card-header>
-          <mat-icon mat-card-avatar class="card-icon outcome-icon">{{ node.icon }}</mat-icon>
+          <div mat-card-avatar class="card-icon outcome-icon">
+            <mat-icon>{{ node.icon }}</mat-icon>
+          </div>
           <mat-card-subtitle>
             @if (itemName().trim()) {
               Decision for "{{ itemName().trim() }}"
@@ -163,7 +167,9 @@
   @if (treeExpanded()) {
     <mat-card class="map-card">
       <mat-card-header>
-        <mat-icon mat-card-avatar class="card-icon">account_tree</mat-icon>
+        <div mat-card-avatar class="card-icon">
+          <mat-icon>account_tree</mat-icon>
+        </div>
         <mat-card-title>Full Decision Tree</mat-card-title>
         <mat-card-subtitle>Your active and visited steps are highlighted</mat-card-subtitle>
       </mat-card-header>
