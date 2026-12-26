@@ -8,6 +8,7 @@ import {PersonalDashboardComponent} from './routes/personal-dashboard/personal-d
 import {HomeschoolListComponent} from './routes/homeschool-list/homeschool-list.component';
 import {GARDEN_ROUTES} from './routes/garden/garden.routes';
 import {BrowserInfoComponent} from './routes/browser-info/browser-info.component';
+import {SustainableBuyComponent} from './routes/sustainable-buy/sustainable-buy.component';
 
 export const routes: Routes = [
   {
@@ -36,6 +37,10 @@ export const routes: Routes = [
   {
     path: 'browser-info',
     component: BrowserInfoComponent,
+  },
+  {
+    path: 'sustainable-buy',
+    component: SustainableBuyComponent,
   },
   {
     path: '',
@@ -67,6 +72,10 @@ export const visibleRoutes: VisibleRoute[] = [
   {
     title: 'Browser Info Lab',
     path: './browser-info'
+  },
+  {
+    title: 'Sustainable Buying Lab',
+    path: './sustainable-buy'
   },
   {
     title: '404 Page',
