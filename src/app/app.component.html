@@ -4,7 +4,9 @@
     <span class="brand-text">labs</span>
   </a>
   <div>
-    @if (!loginStore.isLoading()) {
+    @if (loginStore.isLoading()) {
+      <mat-progress-spinner mode="indeterminate" diameter="24" aria-label="Checking sign-in status"></mat-progress-spinner>
+    } @else {
       @if (loginStore.user()) {
         <button mat-button (click)="logOut()">
           <mat-icon>logout</mat-icon>

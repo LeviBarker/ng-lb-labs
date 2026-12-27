@@ -8,6 +8,21 @@
   border-radius: 8px;
 }
 
+.media-wrapper {
+  position: relative;
+}
+
+.media-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background-color: var(--mat-sys-surface-container-highest);
+  pointer-events: none;
+}
+
 .media-element {
   display: block;
   width: 100%;
@@ -15,6 +30,11 @@
   object-fit: cover;
   border-radius: 8px;
   background-color: var(--mat-sys-surface-container-highest);
+  transition: opacity 0.2s ease-in-out;
+}
+
+.media-element.is-loading {
+  opacity: 0;
 }
 
 video.media-element {

@@ -2,16 +2,30 @@
   @if (hasError()) {
     <div class="media-fallback">Unable to load media</div>
   } @else if (isVideo()) {
-    <video class="media-element" controls preload="metadata" (error)="onError()">
-      <source [src]="mediaUrl" />
-    </video>
+    <div class="media-wrapper">
+      @if (isLoading()) {
+        <div class="media-loading" aria-label="Loading video">
+          <mat-progress-spinner mode="indeterminate" diameter="28"></mat-progress-spinner>
+        </div>
+      }
+      <video class="media-element" controls preload="metadata" (loadeddata)="onLoad()" (error)="onError()">
+        <source [src]="mediaUrl" />
+      </video>
+    </div>
   } @else {
-    <a class="media-link" [href]="mediaUrl" target="_blank" rel="noopener noreferrer">
+    <a class="media-link media-wrapper" [href]="mediaUrl" target="_blank" rel="noopener noreferrer">
+      @if (isLoading()) {
+        <div class="media-loading" aria-label="Loading image">
+          <mat-progress-spinner mode="indeterminate" diameter="28"></mat-progress-spinner>
+        </div>
+      }
       <img
         class="media-element"
+        [class.is-loading]="isLoading()"
         [src]="mediaUrl"
         [alt]="alt()"
         loading="lazy"
+        (load)="onLoad()"
         (error)="onError()"
       />
     </a>
