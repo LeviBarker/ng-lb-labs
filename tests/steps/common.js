@@ -19,8 +19,7 @@ Given('the user navigates to the home page', async () => {
 
 
 Then('the user should see {string}', async (text) => {
-  const signInText = await page.locator(`text="${text}"`).isVisible();
-  expect(signInText).toBeTruthy();
+  await expect(page.locator(`text="${text}"`)).toBeVisible();
 });
 
 Then('the user should see {int} route(s)/card(s)', async (number) => {
