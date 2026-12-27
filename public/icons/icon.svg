@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" fill="#293420"/>
+  <!-- Squircle container matching Material 3 olive primary (#d1ebb9) -->
+  <rect x="96" y="96" width="320" height="320" rx="88" fill="#d1ebb9"/>
+  <!-- Minimalist lab beaker silhouette in dark olive (#293420) -->
+  <path fill="#293420" d="M180 170 H332 A12 12 0 0 1 332 194 H322 V314 A36 36 0 0 1 286 350 H226 A36 36 0 0 1 190 314 V194 H180 A12 12 0 0 1 180 170 Z"/>
+  <!-- Inner vessel cavity in pastel sage-lime (#d1ebb9) -->
+  <path fill="#d1ebb9" d="M214 194 H298 V254 H214 Z"/>
+  <!-- Liquid fill surface in dark olive (#293420) with subtle sage-lime graduation marks -->
+  <rect x="214" y="254" width="84" height="60" rx="14" fill="#293420"/>
+  <rect x="214" y="254" width="84" height="16" fill="#293420"/>
+  <rect x="228" y="274" width="24" height="10" rx="5" fill="#d1ebb9"/>
+  <rect x="228" y="298" width="16" height="10" rx="5" fill="#d1ebb9"/>
+  <circle cx="272" cy="284" r="9" fill="#d1ebb9"/>
+  <circle cx="256" cy="306" r="6" fill="#d1ebb9"/>
+  <circle cx="268" cy="232" r="8" fill="#293420"/>
+  <circle cx="246" cy="212" r="5" fill="#293420"/>
+</svg>
