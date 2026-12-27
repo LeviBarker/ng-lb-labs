@@ -6,7 +6,7 @@ import { LoginStore } from './slices/login/login.store';
 import { SubjectStore } from './slices/subject/subject.store';
 import { patchState } from '@ngrx/signals';
 import {Subject} from './models/subject';
-import {RouterOutlet} from '@angular/router';
+import {RouterLink, RouterOutlet} from '@angular/router';
 import {MatToolbar} from '@angular/material/toolbar';
 import {MatIcon} from '@angular/material/icon';
 import {MatButton} from '@angular/material/button';
@@ -20,6 +20,7 @@ import { JsonPipe } from '@angular/common';
   styleUrl: './app.component.css',
   standalone: true,
   imports: [
+    RouterLink,
     RouterOutlet,
     MatToolbar,
     MatIcon,

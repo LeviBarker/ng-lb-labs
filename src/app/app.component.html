@@ -1,5 +1,8 @@
 <mat-toolbar color="primary" class="main-toolbar">
-  <img src="logo.svg" alt="App Logo" height="20" width="110"/>
+  <a routerLink="/" class="brand-logo" aria-label="labs home">
+    <img src="icons/icon.svg" alt="" class="brand-icon" width="32" height="32" />
+    <span class="brand-text">labs</span>
+  </a>
   <div>
     @if (!loginStore.isLoading()) {
       @if (loginStore.user()) {
