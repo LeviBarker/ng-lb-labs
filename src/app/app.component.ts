@@ -10,6 +10,7 @@ import {RouterLink, RouterOutlet} from '@angular/router';
 import {MatToolbar} from '@angular/material/toolbar';
 import {MatIcon} from '@angular/material/icon';
 import {MatButton} from '@angular/material/button';
+import {MatProgressSpinner} from '@angular/material/progress-spinner';
 import { HomeschoolStandardsRepository } from './slices/homeschool-standards/homeschool-standards.repository';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { JsonPipe } from '@angular/common';
@@ -25,6 +26,7 @@ import { JsonPipe } from '@angular/common';
     MatToolbar,
     MatIcon,
     MatButton,
+    MatProgressSpinner,
     JsonPipe
   ],
   providers: [

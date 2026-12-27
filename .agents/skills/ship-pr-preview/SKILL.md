@@ -1,13 +1,13 @@
 ---
 name: ship-pr-preview
 description: >-
-  End-to-end workflow for this repository: implements a requested code change on
-  a feature branch, adds and runs unit and/or BDD E2E tests, verifies the
-  production build, opens a GitHub pull request, waits for GitHub Actions
-  (Deploy to Firebase Hosting on PR) to post the preview comment, and returns
-  the Firebase Hosting preview base URL. Use when the user asks to make a code
-  change and ship it as a PR with a preview link, or asks to run the
-  implement-test-PR-preview workflow.
+  Default end-to-end workflow for code changes in this repository: implements a
+  requested code change on a feature branch, adds and runs unit and/or BDD E2E
+  tests, verifies the production build, opens a GitHub pull request, waits for
+  GitHub Actions (Deploy to Firebase Hosting on PR) to post the preview comment,
+  and returns the Firebase Hosting preview base URL. Use for any code change in
+  this repo unless the user explicitly asks not to open a PR, or when asked to
+  run the implement-test-PR-preview workflow.
 ---
 
 # Ship PR with Preview URL

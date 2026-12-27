@@ -25,11 +25,16 @@
     <!-- Geolocation -->
     <mat-card class="info-card geo-card">
       <mat-card-header>
-        <mat-icon mat-card-avatar class="card-icon">location_on</mat-icon>
+        <div mat-card-avatar class="card-icon">
+          <mat-icon>location_on</mat-icon>
+        </div>
         <mat-card-title>Geolocation</mat-card-title>
         <mat-card-subtitle>navigator.geolocation</mat-card-subtitle>
       </mat-card-header>
       <mat-card-content>
+        @if (geoLoading()) {
+          <mat-progress-bar mode="indeterminate" class="card-progress" aria-label="Requesting location"></mat-progress-bar>
+        }
         @if (geoError(); as err) {
           <p class="error-text">{{ err }}</p>
         }
@@ -77,7 +82,9 @@
     <!-- Screen & Window -->
     <mat-card class="info-card">
       <mat-card-header>
-        <mat-icon mat-card-avatar class="card-icon">aspect_ratio</mat-icon>
+        <div mat-card-avatar class="card-icon">
+          <mat-icon>aspect_ratio</mat-icon>
+        </div>
         <mat-card-title>Screen &amp; Window</mat-card-title>
         <mat-card-subtitle>window.screen (live on resize)</mat-card-subtitle>
       </mat-card-header>
@@ -102,7 +109,9 @@
     <!-- Browser & System -->
     <mat-card class="info-card">
       <mat-card-header>
-        <mat-icon mat-card-avatar class="card-icon">computer</mat-icon>
+        <div mat-card-avatar class="card-icon">
+          <mat-icon>computer</mat-icon>
+        </div>
         <mat-card-title>Browser &amp; System</mat-card-title>
         <mat-card-subtitle>navigator</mat-card-subtitle>
       </mat-card-header>
@@ -141,7 +150,9 @@
     <!-- Network Information -->
     <mat-card class="info-card">
       <mat-card-header>
-        <mat-icon mat-card-avatar class="card-icon">wifi</mat-icon>
+        <div mat-card-avatar class="card-icon">
+          <mat-icon>wifi</mat-icon>
+        </div>
         <mat-card-title>Network Info</mat-card-title>
         <mat-card-subtitle>navigator.connection</mat-card-subtitle>
       </mat-card-header>
@@ -166,12 +177,17 @@
     <!-- Battery Status -->
     <mat-card class="info-card">
       <mat-card-header>
-        <mat-icon mat-card-avatar class="card-icon">battery_full</mat-icon>
+        <div mat-card-avatar class="card-icon">
+          <mat-icon>battery_full</mat-icon>
+        </div>
         <mat-card-title>Battery Status</mat-card-title>
         <mat-card-subtitle>navigator.getBattery()</mat-card-subtitle>
       </mat-card-header>
       <mat-card-content>
-        @if (battery().supported) {
+        @if (batteryLoading()) {
+          <mat-progress-bar mode="indeterminate" class="card-progress" aria-label="Loading battery status"></mat-progress-bar>
+          <p class="muted-text">Checking battery status…</p>
+        } @else if (battery().supported) {
           <dl class="info-list">
             <dt>Level</dt>
             <dd>{{ battery().level }}%</dd>
@@ -191,20 +207,25 @@
     <!-- Preferences & Storage -->
     <mat-card class="info-card">
       <mat-card-header>
-        <mat-icon mat-card-avatar class="card-icon">tune</mat-icon>
+        <div mat-card-avatar class="card-icon">
+          <mat-icon>tune</mat-icon>
+        </div>
         <mat-card-title>Preferences &amp; Storage</mat-card-title>
         <mat-card-subtitle>matchMedia &amp; navigator.storage</mat-card-subtitle>
       </mat-card-header>
       <mat-card-content>
+        @if (storageLoading()) {
+          <mat-progress-bar mode="indeterminate" class="card-progress" aria-label="Estimating storage usage"></mat-progress-bar>
+        }
         <dl class="info-list">
           <dt>Color Scheme</dt>
           <dd>{{ preferences().colorScheme }}</dd>
           <dt>Reduced Motion</dt>
           <dd>{{ preferences().reducedMotion ? 'Preferred' : 'No preference' }}</dd>
           <dt>Storage Used</dt>
-          <dd>{{ preferences().storageSupported && preferences().storageUsageMb !== null ? (preferences().storageUsageMb + ' MB') : 'N/A' }}</dd>
+          <dd>{{ storageLoading() ? 'Calculating…' : (preferences().storageSupported && preferences().storageUsageMb !== null ? (preferences().storageUsageMb + ' MB') : 'N/A') }}</dd>
           <dt>Storage Quota</dt>
-          <dd>{{ preferences().storageSupported && preferences().storageQuotaMb !== null ? (preferences().storageQuotaMb + ' MB') : 'N/A' }}</dd>
+          <dd>{{ storageLoading() ? 'Calculating…' : (preferences().storageSupported && preferences().storageQuotaMb !== null ? (preferences().storageQuotaMb + ' MB') : 'N/A') }}</dd>
         </dl>
       </mat-card-content>
     </mat-card>
@@ -212,22 +233,27 @@
     <!-- Clipboard Quick Test -->
     <mat-card class="info-card">
       <mat-card-header>
-        <mat-icon mat-card-avatar class="card-icon">content_paste</mat-icon>
+        <div mat-card-avatar class="card-icon">
+          <mat-icon>content_paste</mat-icon>
+        </div>
         <mat-card-title>Clipboard</mat-card-title>
         <mat-card-subtitle>navigator.clipboard</mat-card-subtitle>
       </mat-card-header>
       <mat-card-content>
+        @if (clipboardLoading()) {
+          <mat-progress-bar mode="indeterminate" class="card-progress" aria-label="Reading clipboard"></mat-progress-bar>
+        }
         @if (clipboardError(); as err) {
           <p class="error-text">{{ err }}</p>
         }
         @if (clipboardText() !== null) {
           <pre class="clipboard-preview">{{ clipboardText() || '(empty clipboard)' }}</pre>
         } @else if (!clipboardError()) {
-          <p class="muted-text">Read text from your clipboard (requires browser permission).</p>
+          <p class="muted-text">{{ clipboardLoading() ? 'Reading clipboard…' : 'Read text from your clipboard (requires browser permission).' }}</p>
         }
       </mat-card-content>
       <mat-card-actions>
-        <button mat-button (click)="readClipboard()" [disabled]="!clipboardSupported">
+        <button mat-button (click)="readClipboard()" [disabled]="!clipboardSupported || clipboardLoading()">
           <mat-icon>content_paste_go</mat-icon>
           Read Clipboard
         </button>

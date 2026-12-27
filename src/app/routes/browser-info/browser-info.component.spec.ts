@@ -38,4 +38,23 @@ describe('BrowserInfoComponent', () => {
 
     expect(component.screen().viewportWidth).toBe(window.innerWidth);
   });
+
+  it('should render circular avatar wrappers around card header icons', () => {
+    const avatars = fixture.nativeElement.querySelectorAll('.card-icon[mat-card-avatar]');
+    expect(avatars.length).toBe(7);
+    avatars.forEach((avatar: HTMLElement) => {
+      expect(avatar.querySelector('mat-icon')).toBeTruthy();
+    });
+  });
+
+  it('should show progress bars when async browser info sections are loading', () => {
+    component.geoLoading.set(true);
+    component.batteryLoading.set(true);
+    component.storageLoading.set(true);
+    component.clipboardLoading.set(true);
+    fixture.detectChanges();
+
+    const progressBars = fixture.nativeElement.querySelectorAll('mat-progress-bar');
+    expect(progressBars.length).toBe(4);
+  });
 });

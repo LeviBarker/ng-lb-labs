@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatCard, MatCardActions, MatCardContent, MatCardHeader, MatCardSubtitle, MatCardTitle } from '@angular/material/card';
 import { MatIcon } from '@angular/material/icon';
+import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
 interface NetworkConnection {
@@ -107,6 +108,7 @@ interface PreferencesState {
     MatCardSubtitle,
     MatCardTitle,
     MatIcon,
+    MatProgressBar,
   ],
   templateUrl: './browser-info.component.html',
   styleUrl: './browser-info.component.css',
@@ -125,6 +127,7 @@ export class BrowserInfoComponent implements OnInit, OnDestroy {
   readonly screen = signal<ScreenState>(this.readScreenState());
   readonly browser = signal<BrowserState>(this.readBrowserState());
   readonly network = signal<NetworkState>(this.readNetworkState());
+  readonly batteryLoading = signal(false);
   readonly battery = signal<BatteryState>({
     supported: false,
     level: null,
@@ -132,6 +135,7 @@ export class BrowserInfoComponent implements OnInit, OnDestroy {
     chargingTime: null,
     dischargingTime: null,
   });
+  readonly storageLoading = signal(false);
   readonly preferences = signal<PreferencesState>({
     colorScheme: 'unknown',
     reducedMotion: false,
@@ -139,6 +143,7 @@ export class BrowserInfoComponent implements OnInit, OnDestroy {
     storageUsageMb: null,
     storageQuotaMb: null,
   });
+  readonly clipboardLoading = signal(false);
   readonly clipboardText = signal<string | null>(null);
   readonly clipboardError = signal<string | null>(null);
 
@@ -291,11 +296,14 @@ export class BrowserInfoComponent implements OnInit, OnDestroy {
     }
 
     this.clipboardError.set(null);
+    this.clipboardLoading.set(true);
     try {
       const text = await navigator.clipboard.readText();
       this.clipboardText.set(text);
     } catch {
       this.clipboardError.set('Permission denied or clipboard cannot be read in this context.');
+    } finally {
+      this.clipboardLoading.set(false);
     }
   }
 
@@ -394,6 +402,7 @@ export class BrowserInfoComponent implements OnInit, OnDestroy {
       return;
     }
 
+    this.batteryLoading.set(true);
     try {
       this.batteryManager = await nav.getBattery();
       this.updateBatteryState();
@@ -403,6 +412,8 @@ export class BrowserInfoComponent implements OnInit, OnDestroy {
       this.batteryManager.addEventListener('dischargingtimechange', this.handleBatteryChange);
     } catch {
       // Battery API unavailable or blocked in this context
+    } finally {
+      this.batteryLoading.set(false);
     }
   }
 
@@ -434,6 +445,7 @@ export class BrowserInfoComponent implements OnInit, OnDestroy {
       return;
     }
 
+    this.storageLoading.set(true);
     try {
       const estimate = await navigator.storage.estimate();
       const usageMb = estimate.usage !== undefined ? (estimate.usage / (1024 * 1024)).toFixed(2) : null;
@@ -446,6 +458,8 @@ export class BrowserInfoComponent implements OnInit, OnDestroy {
       }));
     } catch {
       // Storage estimate unavailable
+    } finally {
+      this.storageLoading.set(false);
     }
   }
 }

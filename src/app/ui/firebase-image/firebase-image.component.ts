@@ -1,4 +1,5 @@
 import {Component, computed, input, signal} from '@angular/core';
+import {MatProgressSpinner} from '@angular/material/progress-spinner';
 
 const VIDEO_EXTENSION_REGEX = /\.(mp4|webm|mov|ogg|m4v|quicktime)(?:$|[?#])/i;
 
@@ -6,6 +7,7 @@ const VIDEO_EXTENSION_REGEX = /\.(mp4|webm|mov|ogg|m4v|quicktime)(?:$|[?#])/i;
   selector: 'app-firebase-image',
   templateUrl: './firebase-image.component.html',
   standalone: true,
+  imports: [MatProgressSpinner],
   styleUrl: './firebase-image.component.css'
 })
 export class FirebaseImageComponent {
@@ -13,9 +15,16 @@ export class FirebaseImageComponent {
   alt = input<string>('Attachment');
 
   private readonly erroredUrl = signal<string | null>(null);
+  private readonly loadedUrl = signal<string | null>(null);
+
   hasError = computed(() => {
     const currentUrl = this.url();
     return Boolean(currentUrl && this.erroredUrl() === currentUrl);
+  });
+
+  isLoading = computed(() => {
+    const currentUrl = this.url();
+    return Boolean(currentUrl && this.loadedUrl() !== currentUrl && this.erroredUrl() !== currentUrl);
   });
 
   isVideo = computed(() => {
@@ -30,6 +39,10 @@ export class FirebaseImageComponent {
       return VIDEO_EXTENSION_REGEX.test(rawUrl);
     }
   });
+
+  onLoad() {
+    this.loadedUrl.set(this.url() ?? null);
+  }
 
   onError() {
     this.erroredUrl.set(this.url() ?? null);
