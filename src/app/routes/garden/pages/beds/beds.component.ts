@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import {
   BedCell,
@@ -35,20 +36,25 @@ interface GridSlot {
 @Component({
   selector: 'app-garden-beds',
   standalone: true,
-  imports: [MatButtonModule, MatIconModule, MatDialogModule, MatTooltipModule, MatSnackBarModule],
+  imports: [MatButtonModule, MatIconModule, MatDialogModule, MatTooltipModule, MatProgressSpinnerModule, MatSnackBarModule],
   template: `
     <header class="g-page-header">
       <div>
         <h1>Garden Beds</h1>
         <p>Click any square foot to plant, edit growth stage, add notes, or check companion pairings.</p>
       </div>
-      <button mat-flat-button type="button" (click)="openNewBedDialog()">
+      <button mat-flat-button type="button" [disabled]="store.syncing()" (click)="openNewBedDialog()">
         <mat-icon>add</mat-icon>
         New Bed
       </button>
     </header>
 
-    @if (store.beds().length === 0) {
+    @if (store.syncing()) {
+      <div class="g-loading" role="status" aria-live="polite">
+        <mat-progress-spinner mode="indeterminate" diameter="36"></mat-progress-spinner>
+        <span>Loading garden beds…</span>
+      </div>
+    } @else if (store.beds().length === 0) {
       <div class="g-empty">
         <mat-icon>grid_view</mat-icon>
         <h3>Create your first garden bed</h3>

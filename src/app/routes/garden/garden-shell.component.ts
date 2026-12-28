@@ -2,6 +2,8 @@ import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { MatIcon } from '@angular/material/icon';
 import { MatAnchor } from '@angular/material/button';
+import { MatProgressBar } from '@angular/material/progress-bar';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { GardenStoreService } from './services/garden-store.service';
 
 interface GardenNavItem {
@@ -14,7 +16,15 @@ interface GardenNavItem {
 @Component({
   selector: 'app-garden-shell',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatIcon, MatAnchor],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    MatIcon,
+    MatAnchor,
+    MatProgressBar,
+    MatProgressSpinner,
+  ],
   template: `
     <div class="garden-scope">
       <div class="garden-subnav">
@@ -42,14 +52,31 @@ interface GardenNavItem {
 
       </div>
 
+      @if (store.syncing()) {
+        <mat-progress-bar
+          mode="indeterminate"
+          class="garden-progress-bar"
+          aria-label="Loading garden data"
+        ></mat-progress-bar>
+      }
+
       <main class="garden-outlet">
         <router-outlet />
       </main>
 
       <footer class="garden-footer">
-        <span class="garden-sync-pill" [class.live]="store.isCloudActive()">
-          <mat-icon>{{ store.isCloudActive() ? 'cloud_done' : 'offline_bolt' }}</mat-icon>
-          {{ store.isCloudActive() ? 'Cloud Sync' : 'Local Sync' }}
+        <span class="garden-sync-pill" [class.live]="store.isCloudActive() && !store.syncing()">
+          @if (store.syncing()) {
+            <mat-progress-spinner
+              mode="indeterminate"
+              diameter="14"
+              aria-label="Syncing garden data"
+            ></mat-progress-spinner>
+            Syncing…
+          } @else {
+            <mat-icon>{{ store.isCloudActive() ? 'cloud_done' : 'lock' }}</mat-icon>
+            {{ store.isCloudActive() ? 'Cloud Sync' : 'Sign in required' }}
+          }
         </span>
       </footer>
     </div>
@@ -65,6 +92,12 @@ interface GardenNavItem {
       background: var(--mat-sys-surface-container);
       border: 1px solid var(--mat-sys-outline-variant);
       flex-wrap: wrap;
+    }
+
+    .garden-progress-bar {
+      margin-bottom: 16px;
+      border-radius: 999px;
+      overflow: hidden;
     }
 
     .garden-nav-tabs {

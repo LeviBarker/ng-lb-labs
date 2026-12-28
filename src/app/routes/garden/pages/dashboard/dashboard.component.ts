@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { GardenStoreService } from '../../services/garden-store.service';
 import {
@@ -23,16 +24,21 @@ import {
     MatIconModule,
     MatCheckboxModule,
     MatProgressBarModule,
+    MatProgressSpinnerModule,
     MatSnackBarModule,
   ],
   template: `
     <header class="g-page-header">
       <div>
         <h1>Good {{ timeOfDay() }}, {{ greetingName() }}</h1>
-        <p>
-          {{ store.stats().plantedSlots }} of {{ store.stats().totalSlots }} square feet planted across
-          {{ store.stats().totalBeds }} active garden {{ store.stats().totalBeds === 1 ? 'bed' : 'beds' }}.
-        </p>
+        @if (store.syncing()) {
+          <p>Loading your garden data…</p>
+        } @else {
+          <p>
+            {{ store.stats().plantedSlots }} of {{ store.stats().totalSlots }} square feet planted across
+            {{ store.stats().totalBeds }} active garden {{ store.stats().totalBeds === 1 ? 'bed' : 'beds' }}.
+          </p>
+        }
       </div>
       <div class="header-actions">
         <a mat-stroked-button routerLink="tasks">
@@ -46,125 +52,132 @@ import {
       </div>
     </header>
 
-    <section class="stats-grid">
-      <div class="g-card stat-card">
-        <mat-icon class="stat-icon sage">grid_view</mat-icon>
-        <div class="stat-value">{{ store.stats().totalBeds }}</div>
-        <div class="stat-label">Active Garden Beds</div>
-        <div class="stat-hint">{{ store.stats().occupancyPercent }}% space planted</div>
+    @if (store.syncing()) {
+      <div class="g-loading" role="status" aria-live="polite">
+        <mat-progress-spinner mode="indeterminate" diameter="36"></mat-progress-spinner>
+        <span>Loading garden overview…</span>
       </div>
-
-      <div class="g-card stat-card">
-        <mat-icon class="stat-icon sage">yard</mat-icon>
-        <div class="stat-value">{{ store.stats().plantedSlots }}</div>
-        <div class="stat-label">Planted Squares</div>
-        <div class="stat-hint">{{ store.stats().totalSlots - store.stats().plantedSlots }} open slots</div>
-      </div>
-
-      <div class="g-card stat-card">
-        <mat-icon class="stat-icon terra">agriculture</mat-icon>
-        <div class="stat-value">{{ store.stats().harvestReady }}</div>
-        <div class="stat-label">Ready to Harvest</div>
-        <div class="stat-hint">Across all beds</div>
-      </div>
-
-      <div class="g-card stat-card">
-        <mat-icon class="stat-icon amber">water_drop</mat-icon>
-        <div class="stat-value">{{ store.stats().dueToday }}</div>
-        <div class="stat-label">Tasks Due Today</div>
-        <div class="stat-hint">{{ store.stats().openTasksCount }} open total</div>
-      </div>
-    </section>
-
-    <div class="dash-cols">
-      <section class="g-card panel">
-        <div class="panel-header">
-          <h2>Your Garden Beds</h2>
-          <a mat-button routerLink="beds">Open planner</a>
+    } @else {
+      <section class="stats-grid">
+        <div class="g-card stat-card">
+          <mat-icon class="stat-icon sage">grid_view</mat-icon>
+          <div class="stat-value">{{ store.stats().totalBeds }}</div>
+          <div class="stat-label">Active Garden Beds</div>
+          <div class="stat-hint">{{ store.stats().occupancyPercent }}% space planted</div>
         </div>
-        @if (store.beds().length === 0) {
-          <div class="g-empty">
-            <p>No beds created yet.</p>
-            <a mat-stroked-button routerLink="beds">Create your first bed</a>
-          </div>
-        } @else {
-          <div class="beds-list">
-            @for (bed of store.beds(); track bed.id) {
-              <a class="bed-row" routerLink="beds" [queryParams]="{ bed: bed.id }">
-                <div class="mini-grid" [style.grid-template-columns]="'repeat(' + bed.cols + ', 1fr)'">
-                  @for (slot of getBedSlots(bed); track slot.key) {
-                    <span class="mini-cell" [style.background]="slot.color || 'rgba(255,255,255,0.08)'"></span>
-                  }
-                </div>
-                <div class="bed-row-info">
-                  <div class="bed-title">{{ bed.name }}</div>
-                  <div class="bed-meta">{{ bed.cols }}×{{ bed.rows }} ft · {{ sunLabels[bed.sunExposure] }}</div>
-                  <div class="occ-row">
-                    <mat-progress-bar mode="determinate" [value]="getBedOccupancy(bed)"></mat-progress-bar>
-                    <span>{{ getBedOccupancy(bed) }}%</span>
-                  </div>
-                </div>
-                <mat-icon>chevron_right</mat-icon>
-              </a>
-            }
-          </div>
-        }
+
+        <div class="g-card stat-card">
+          <mat-icon class="stat-icon sage">yard</mat-icon>
+          <div class="stat-value">{{ store.stats().plantedSlots }}</div>
+          <div class="stat-label">Planted Squares</div>
+          <div class="stat-hint">{{ store.stats().totalSlots - store.stats().plantedSlots }} open slots</div>
+        </div>
+
+        <div class="g-card stat-card">
+          <mat-icon class="stat-icon terra">agriculture</mat-icon>
+          <div class="stat-value">{{ store.stats().harvestReady }}</div>
+          <div class="stat-label">Ready to Harvest</div>
+          <div class="stat-hint">Across all beds</div>
+        </div>
+
+        <div class="g-card stat-card">
+          <mat-icon class="stat-icon amber">water_drop</mat-icon>
+          <div class="stat-value">{{ store.stats().dueToday }}</div>
+          <div class="stat-label">Tasks Due Today</div>
+          <div class="stat-hint">{{ store.stats().openTasksCount }} open total</div>
+        </div>
       </section>
 
-      <section class="g-card panel">
-        <div class="panel-header">
-          <h2>Upcoming Care</h2>
-          <a mat-button routerLink="tasks">View all</a>
-        </div>
-        @if (upcomingTasks().length === 0) {
-          <div class="g-empty">
-            <mat-icon>check_circle</mat-icon>
-            <p>All caught up!</p>
+      <div class="dash-cols">
+        <section class="g-card panel">
+          <div class="panel-header">
+            <h2>Your Garden Beds</h2>
+            <a mat-button routerLink="beds">Open planner</a>
           </div>
-        } @else {
-          <div class="task-list">
-            @for (task of upcomingTasks(); track task.id) {
-              <div class="task-row" [class.overdue]="isOverdue(task.dueDate)">
-                <mat-checkbox [checked]="task.completed" (change)="toggleTask(task)"></mat-checkbox>
-                <div class="task-info">
-                  <div class="task-title">{{ task.title }}</div>
-                  <div class="task-meta">
-                    <span class="g-chip">
-                      <mat-icon>{{ taskMeta[task.type].icon }}</mat-icon>
-                      {{ taskMeta[task.type].label }}
-                    </span>
-                    <span class="due-text">{{ formatDueDate(task.dueDate) }}</span>
+          @if (store.beds().length === 0) {
+            <div class="g-empty">
+              <p>No beds created yet.</p>
+              <a mat-stroked-button routerLink="beds">Create your first bed</a>
+            </div>
+          } @else {
+            <div class="beds-list">
+              @for (bed of store.beds(); track bed.id) {
+                <a class="bed-row" routerLink="beds" [queryParams]="{ bed: bed.id }">
+                  <div class="mini-grid" [style.grid-template-columns]="'repeat(' + bed.cols + ', 1fr)'">
+                    @for (slot of getBedSlots(bed); track slot.key) {
+                      <span class="mini-cell" [style.background]="slot.color || 'rgba(255,255,255,0.08)'"></span>
+                    }
                   </div>
-                </div>
-              </div>
-            }
-          </div>
-        }
-      </section>
-    </div>
-
-    @if (recentJournal().length > 0) {
-      <section class="g-card panel">
-        <div class="panel-header">
-          <h2>Recent Journal & Harvests</h2>
-          <a mat-button routerLink="journal">Open journal</a>
-        </div>
-        <div class="journal-grid">
-          @for (entry of recentJournal(); track entry.id) {
-            <div class="journal-item">
-              <div class="j-top">
-                <span class="g-chip">
-                  <mat-icon>{{ journalMeta[entry.entryType].icon }}</mat-icon>
-                  {{ journalMeta[entry.entryType].label }}
-                </span>
-                <span class="due-text">{{ entry.date }}</span>
-              </div>
-              <h3>{{ entry.title }}</h3>
-              <p>{{ entry.notes }}</p>
+                  <div class="bed-row-info">
+                    <div class="bed-title">{{ bed.name }}</div>
+                    <div class="bed-meta">{{ bed.cols }}×{{ bed.rows }} ft · {{ sunLabels[bed.sunExposure] }}</div>
+                    <div class="occ-row">
+                      <mat-progress-bar mode="determinate" [value]="getBedOccupancy(bed)"></mat-progress-bar>
+                      <span>{{ getBedOccupancy(bed) }}%</span>
+                    </div>
+                  </div>
+                  <mat-icon>chevron_right</mat-icon>
+                </a>
+              }
             </div>
           }
-        </div>
-      </section>
+        </section>
+
+        <section class="g-card panel">
+          <div class="panel-header">
+            <h2>Upcoming Care</h2>
+            <a mat-button routerLink="tasks">View all</a>
+          </div>
+          @if (upcomingTasks().length === 0) {
+            <div class="g-empty">
+              <mat-icon>check_circle</mat-icon>
+              <p>All caught up!</p>
+            </div>
+          } @else {
+            <div class="task-list">
+              @for (task of upcomingTasks(); track task.id) {
+                <div class="task-row" [class.overdue]="isOverdue(task.dueDate)">
+                  <mat-checkbox [checked]="task.completed" (change)="toggleTask(task)"></mat-checkbox>
+                  <div class="task-info">
+                    <div class="task-title">{{ task.title }}</div>
+                    <div class="task-meta">
+                      <span class="g-chip">
+                        <mat-icon>{{ taskMeta[task.type].icon }}</mat-icon>
+                        {{ taskMeta[task.type].label }}
+                      </span>
+                      <span class="due-text">{{ formatDueDate(task.dueDate) }}</span>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </section>
+      </div>
+
+      @if (recentJournal().length > 0) {
+        <section class="g-card panel">
+          <div class="panel-header">
+            <h2>Recent Journal & Harvests</h2>
+            <a mat-button routerLink="journal">Open journal</a>
+          </div>
+          <div class="journal-grid">
+            @for (entry of recentJournal(); track entry.id) {
+              <div class="journal-item">
+                <div class="j-top">
+                  <span class="g-chip">
+                    <mat-icon>{{ journalMeta[entry.entryType].icon }}</mat-icon>
+                    {{ journalMeta[entry.entryType].label }}
+                  </span>
+                  <span class="due-text">{{ entry.date }}</span>
+                </div>
+                <h3>{{ entry.title }}</h3>
+                <p>{{ entry.notes }}</p>
+              </div>
+            }
+          </div>
+        </section>
+      }
     }
   `,
   styles: [`
