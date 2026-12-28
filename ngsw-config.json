@@ -16,6 +16,19 @@
       }
     },
     {
+      "name": "fonts",
+      "installMode": "prefetch",
+      "updateMode": "prefetch",
+      "resources": {
+        "files": [
+          "/fonts/*.woff2",
+          "/fonts/*.woff",
+          "/media/*.woff2",
+          "/media/*.woff"
+        ]
+      }
+    },
+    {
       "name": "assets",
       "installMode": "lazy",
       "updateMode": "prefetch",

@@ -13,3 +13,6 @@ Feature: Example feature
     When the user navigates to "/garden"
     Then the user should be redirected to the home page
 
+  Scenario: Material Icons font loads reliably
+    When the user navigates to the home page
+    Then the "Material Icons" font should be loaded
