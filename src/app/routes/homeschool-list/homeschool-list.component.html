@@ -1,9 +1,7 @@
 <section class="feed-page">
   <header class="page-header">
     <div class="header-left">
-      <button mat-icon-button (click)="goHome()" aria-label="Back to home">
-        <mat-icon>arrow_back</mat-icon>
-      </button>
+      <app-back-button route="/" ariaLabel="Back to home"></app-back-button>
       <div>
         <h1>Homeschool Feed</h1>
         <p class="subtitle">{{ subtitle() }}</p>

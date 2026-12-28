@@ -1,8 +1,5 @@
 <mat-toolbar>
-  <button mat-button (click)="goBack()">
-    <mat-icon>chevron_left</mat-icon>
-    Back
-  </button>
+  <app-back-button [route]="null" ariaLabel="Go back" (clicked)="goBack()"></app-back-button>
 </mat-toolbar>
 
 @if(subject(); as subject) {

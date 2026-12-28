@@ -1,7 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
-import { MatButton, MatIconAnchor } from '@angular/material/button';
+import { MatButton } from '@angular/material/button';
 import {
   MatCard,
   MatCardActions,
@@ -14,6 +13,7 @@ import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { BackButtonComponent } from '../../ui/back-button/back-button.component';
 
 export type NodeId =
   | 'need'
@@ -376,9 +376,8 @@ export const TREE_OVERVIEW_STEPS: Array<{
   standalone: true,
   imports: [
     FormsModule,
-    RouterLink,
+    BackButtonComponent,
     MatButton,
-    MatIconAnchor,
     MatCard,
     MatCardActions,
     MatCardContent,

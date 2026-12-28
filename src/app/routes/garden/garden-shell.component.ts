@@ -1,10 +1,10 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { MatIcon } from '@angular/material/icon';
-import { MatAnchor } from '@angular/material/button';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { GardenStoreService } from './services/garden-store.service';
+import { BackButtonComponent } from '../../ui/back-button/back-button.component';
 
 interface GardenNavItem {
   label: string;
@@ -21,17 +21,14 @@ interface GardenNavItem {
     RouterLink,
     RouterLinkActive,
     MatIcon,
-    MatAnchor,
     MatProgressBar,
     MatProgressSpinner,
+    BackButtonComponent,
   ],
   template: `
     <div class="garden-scope">
       <div class="garden-subnav">
-        <a mat-button routerLink="/" class="back-link">
-          <mat-icon>arrow_back</mat-icon>
-          Labs
-        </a>
+        <app-back-button route="/" ariaLabel="Back to home"></app-back-button>
 
         <nav class="garden-nav-tabs" aria-label="Garden planner sections">
           @for (item of navItems; track item.route) {

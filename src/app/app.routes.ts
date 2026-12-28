@@ -7,7 +7,7 @@ import {SubjectDetailComponent} from './routes/subject-detail/subject-detail.com
 import {PersonalDashboardComponent} from './routes/personal-dashboard/personal-dashboard.component';
 import {HomeschoolListComponent} from './routes/homeschool-list/homeschool-list.component';
 import {GARDEN_ROUTES} from './routes/garden/garden.routes';
-import {BrowserInfoComponent} from './routes/browser-info/browser-info.component';
+import {DeveloperToolsComponent} from './routes/developer-tools/developer-tools.component';
 import {SustainableBuyComponent} from './routes/sustainable-buy/sustainable-buy.component';
 
 export const routes: Routes = [
@@ -36,8 +36,13 @@ export const routes: Routes = [
     component: PersonalDashboardComponent,
   },
   {
+    path: 'developer-tools',
+    component: DeveloperToolsComponent,
+  },
+  {
     path: 'browser-info',
-    component: BrowserInfoComponent,
+    redirectTo: 'developer-tools',
+    pathMatch: 'full',
   },
   {
     path: 'sustainable-buy',
@@ -72,8 +77,8 @@ export const visibleRoutes: VisibleRoute[] = [
     protected: true
   },
   {
-    title: 'Browser Info Lab',
-    path: './browser-info'
+    title: 'Developer Tools',
+    path: './developer-tools'
   },
   {
     title: 'Sustainable Buying Lab',

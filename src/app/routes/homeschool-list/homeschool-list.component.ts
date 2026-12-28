@@ -16,10 +16,12 @@ import {HomeschoolRecord} from '../../models/homeschool-record';
 import {HomeschoolRecordsService} from '../../slices/homeschool-records/homeschool-records.service';
 import {HomeschoolStandardsRepository} from '../../slices/homeschool-standards/homeschool-standards.repository';
 import {FirebaseImageComponent} from '../../ui/firebase-image/firebase-image.component';
+import {BackButtonComponent} from '../../ui/back-button/back-button.component';
 
 @Component({
   selector: 'app-homeschool-list',
   imports: [
+    BackButtonComponent,
     DatePipe,
     FirebaseImageComponent,
     MatButton,
