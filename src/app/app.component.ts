@@ -12,6 +12,7 @@ import {MatIcon} from '@angular/material/icon';
 import {MatButton} from '@angular/material/button';
 import {MatProgressSpinner} from '@angular/material/progress-spinner';
 import { HomeschoolStandardsRepository } from './slices/homeschool-standards/homeschool-standards.repository';
+import { SwUpdateService } from './services/sw-update.service';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { JsonPipe } from '@angular/common';
 
@@ -41,12 +42,14 @@ export class AppComponent implements OnInit, OnDestroy {
   private readonly subjectStore = inject(SubjectStore);
   private readonly subscriptions = new Subscription();
   private readonly homeschoolStandardsRepository = inject(HomeschoolStandardsRepository);
+  private readonly swUpdateService = inject(SwUpdateService);
 
   private static readonly googleAuthProvider = new GoogleAuthProvider();
 
   ngOnInit() {
     this.handleAuthStateChange();
     this.homeschoolStandardsRepository.loadEntities();
+    this.swUpdateService.listenForUpdates();
   }
 
   ngOnDestroy() {
