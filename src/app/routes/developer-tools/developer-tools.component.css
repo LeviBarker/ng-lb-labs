@@ -1,4 +1,4 @@
-.browser-info-page {
+.dev-tools-page {
   max-width: 1200px;
   margin: 0 auto;
   padding-bottom: 24px;
@@ -16,7 +16,7 @@
 .header-left {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
 }
 
 .header-left h1 {
@@ -37,10 +37,18 @@
   gap: 8px;
 }
 
+.tab-content {
+  padding-top: 16px;
+}
+
 .cards-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
   gap: 16px;
+}
+
+.tool-card-wide {
+  grid-column: 1 / -1;
 }
 
 .info-card {
@@ -93,7 +101,16 @@
   line-height: 22px;
 }
 
-.highlight-coords {
+.full-width {
+  width: 100%;
+}
+
+.mono-input {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.8125rem;
+}
+
+.highlight-value {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -104,10 +121,36 @@
   background-color: var(--mat-sys-surface-container-highest);
 }
 
-.coord-value {
+.mono-value {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 1rem;
+  font-size: 0.9375rem;
   font-weight: 500;
+  word-break: break-all;
+}
+
+.copy-list {
+  display: grid;
+  grid-template-columns: minmax(120px, auto) 1fr;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 0.875rem;
+  align-items: center;
+}
+
+.copy-list dt {
+  opacity: 0.68;
+  font-weight: 500;
+}
+
+.copy-list dd {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.8125rem;
+  word-break: break-word;
 }
 
 .info-list {
@@ -147,6 +190,12 @@
   color: var(--mat-sys-error);
 }
 
+.success-text {
+  margin: 0 0 8px;
+  font-size: 0.875rem;
+  color: #63d663;
+}
+
 .status-badge {
   display: inline-block;
   padding: 2px 8px;
@@ -165,7 +214,7 @@
   color: #ff6b6b;
 }
 
-.clipboard-preview {
+.tool-output {
   margin: 0;
   padding: 8px 12px;
   border-radius: 8px;

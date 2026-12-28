@@ -51,6 +51,17 @@
   gap: 8px;
 }
 
+.github-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--mat-sys-on-surface);
+}
+
+.github-link svg {
+  display: block;
+}
+
 .router-outlet-slot {
   flex: 1;
   min-height: 0;

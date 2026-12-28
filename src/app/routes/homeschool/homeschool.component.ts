@@ -26,10 +26,12 @@ import {MatChip} from '@angular/material/chips';
 import {MatMenu, MatMenuItem, MatMenuTrigger} from '@angular/material/menu';
 import { collection, collectionData, Firestore, getFirestore } from '@angular/fire/firestore';
 import { HomeschoolRecord } from '../../models/homeschool-record';
+import { BackButtonComponent } from '../../ui/back-button/back-button.component';
 
 @Component({
   selector: 'app-homeschool',
   imports: [
+    BackButtonComponent,
     MatButton,
     MatIcon,
     MatCard,

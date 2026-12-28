@@ -9,7 +9,8 @@ import {Subject} from './models/subject';
 import {RouterLink, RouterOutlet} from '@angular/router';
 import {MatToolbar} from '@angular/material/toolbar';
 import {MatIcon} from '@angular/material/icon';
-import {MatButton} from '@angular/material/button';
+import {MatButton, MatIconAnchor} from '@angular/material/button';
+import {MatTooltip} from '@angular/material/tooltip';
 import {MatProgressSpinner} from '@angular/material/progress-spinner';
 import { HomeschoolStandardsRepository } from './slices/homeschool-standards/homeschool-standards.repository';
 import { SwUpdateService } from './services/sw-update.service';
@@ -27,6 +28,8 @@ import { JsonPipe } from '@angular/common';
     MatToolbar,
     MatIcon,
     MatButton,
+    MatIconAnchor,
+    MatTooltip,
     MatProgressSpinner,
     JsonPipe
   ],

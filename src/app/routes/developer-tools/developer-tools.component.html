@@ -1,0 +1,485 @@
+<div class="dev-tools-page">
+  <header class="page-header">
+    <div class="header-left">
+      <app-back-button route="/" ariaLabel="Back to home"></app-back-button>
+      <div>
+        <h1>Developer Tools</h1>
+        <p class="subtitle">Everyday utilities and browser Web API diagnostics</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button mat-button (click)="refreshAll()">
+        <mat-icon>refresh</mat-icon>
+        Refresh
+      </button>
+      <button mat-flat-button (click)="copySnapshot()" [disabled]="!clipboardSupported">
+        <mat-icon>content_copy</mat-icon>
+        Copy Browser JSON
+      </button>
+    </div>
+  </header>
+
+  <mat-tab-group animationDuration="0ms" class="tools-tabs">
+    <mat-tab label="Utilities">
+      <div class="cards-grid tab-content">
+        <!-- Date Converter -->
+        <mat-card class="info-card tool-card-wide">
+          <mat-card-header>
+            <div mat-card-avatar class="card-icon">
+              <mat-icon>schedule</mat-icon>
+            </div>
+            <mat-card-title>Date Converter</mat-card-title>
+            <mat-card-subtitle>Unix timestamp (s/ms), ISO 8601, or date string</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Date or timestamp</mat-label>
+              <input
+                matInput
+                type="text"
+                placeholder="e.g., 1700000000, 2026-01-15T12:00:00Z"
+                [ngModel]="dateInput()"
+                (ngModelChange)="dateInput.set($event)"
+              />
+            </mat-form-field>
+
+            @if (dateConversion().error; as err) {
+              <p class="error-text">{{ err }}</p>
+            } @else {
+              @if (dateConversion().result; as result) {
+                <dl class="copy-list">
+                  <dt>Unix (seconds)</dt>
+                  <dd>
+                    <span>{{ result.unixSeconds }}</span>
+                    <button mat-icon-button (click)="copyText(result.unixSeconds, 'Unix seconds')" aria-label="Copy Unix seconds">
+                      <mat-icon>content_copy</mat-icon>
+                    </button>
+                  </dd>
+                  <dt>Unix (ms)</dt>
+                  <dd>
+                    <span>{{ result.unixMs }}</span>
+                    <button mat-icon-button (click)="copyText(result.unixMs, 'Unix milliseconds')" aria-label="Copy Unix milliseconds">
+                      <mat-icon>content_copy</mat-icon>
+                    </button>
+                  </dd>
+                  <dt>ISO 8601 (UTC)</dt>
+                  <dd>
+                    <span>{{ result.iso }}</span>
+                    <button mat-icon-button (click)="copyText(result.iso, 'ISO timestamp')" aria-label="Copy ISO timestamp">
+                      <mat-icon>content_copy</mat-icon>
+                    </button>
+                  </dd>
+                  <dt>UTC</dt>
+                  <dd>
+                    <span>{{ result.utc }}</span>
+                    <button mat-icon-button (click)="copyText(result.utc, 'UTC date')" aria-label="Copy UTC date">
+                      <mat-icon>content_copy</mat-icon>
+                    </button>
+                  </dd>
+                  <dt>Local</dt>
+                  <dd>
+                    <span>{{ result.local }}</span>
+                    <button mat-icon-button (click)="copyText(result.local, 'Local date')" aria-label="Copy local date">
+                      <mat-icon>content_copy</mat-icon>
+                    </button>
+                  </dd>
+                  <dt>Relative</dt>
+                  <dd><span>{{ result.relative }}</span></dd>
+                </dl>
+              } @else {
+                <p class="muted-text">Enter a Unix timestamp or date string to convert.</p>
+              }
+            }
+          </mat-card-content>
+          <mat-card-actions>
+            <button mat-flat-button (click)="setDateNow()">
+              <mat-icon>update</mat-icon>
+              Now
+            </button>
+            <button mat-button (click)="clearDateInput()" [disabled]="!dateInput()">
+              Clear
+            </button>
+          </mat-card-actions>
+        </mat-card>
+
+        <!-- Base64 Encoder / Decoder -->
+        <mat-card class="info-card">
+          <mat-card-header>
+            <div mat-card-avatar class="card-icon">
+              <mat-icon>code</mat-icon>
+            </div>
+            <mat-card-title>Base64</mat-card-title>
+            <mat-card-subtitle>UTF-8 safe encode and decode</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Input</mat-label>
+              <textarea
+                matInput
+                rows="3"
+                placeholder="Enter text or Base64"
+                [ngModel]="base64Input()"
+                (ngModelChange)="base64Input.set($event)"
+              ></textarea>
+            </mat-form-field>
+            @if (base64Error(); as err) {
+              <p class="error-text">{{ err }}</p>
+            }
+            @if (base64Output()) {
+              <pre class="tool-output">{{ base64Output() }}</pre>
+            }
+          </mat-card-content>
+          <mat-card-actions>
+            <button mat-flat-button (click)="encodeBase64()">Encode</button>
+            <button mat-button (click)="decodeBase64()">Decode</button>
+            <button mat-button (click)="copyText(base64Output(), 'Base64 result')" [disabled]="!base64Output() || !clipboardSupported">
+              Copy
+            </button>
+            <button mat-button (click)="clearBase64()" [disabled]="!base64Input() && !base64Output()">Clear</button>
+          </mat-card-actions>
+        </mat-card>
+
+        <!-- URL Encoder / Decoder -->
+        <mat-card class="info-card">
+          <mat-card-header>
+            <div mat-card-avatar class="card-icon">
+              <mat-icon>link</mat-icon>
+            </div>
+            <mat-card-title>URL Encoder</mat-card-title>
+            <mat-card-subtitle>encodeURIComponent / decodeURIComponent</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Input</mat-label>
+              <textarea
+                matInput
+                rows="3"
+                placeholder="Enter URL or query value"
+                [ngModel]="urlInput()"
+                (ngModelChange)="urlInput.set($event)"
+              ></textarea>
+            </mat-form-field>
+            @if (urlError(); as err) {
+              <p class="error-text">{{ err }}</p>
+            }
+            @if (urlOutput()) {
+              <pre class="tool-output">{{ urlOutput() }}</pre>
+            }
+          </mat-card-content>
+          <mat-card-actions>
+            <button mat-flat-button (click)="encodeUrl()">Encode</button>
+            <button mat-button (click)="decodeUrl()">Decode</button>
+            <button mat-button (click)="copyText(urlOutput(), 'URL result')" [disabled]="!urlOutput() || !clipboardSupported">
+              Copy
+            </button>
+            <button mat-button (click)="clearUrl()" [disabled]="!urlInput() && !urlOutput()">Clear</button>
+          </mat-card-actions>
+        </mat-card>
+
+        <!-- JSON Formatter -->
+        <mat-card class="info-card">
+          <mat-card-header>
+            <div mat-card-avatar class="card-icon">
+              <mat-icon>data_object</mat-icon>
+            </div>
+            <mat-card-title>JSON Formatter</mat-card-title>
+            <mat-card-subtitle>Pretty-print, minify, and validate</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>JSON payload</mat-label>
+              <textarea
+                matInput
+                rows="4"
+                class="mono-input"
+                placeholder='{"hello":"world"}'
+                [ngModel]="jsonInput()"
+                (ngModelChange)="jsonInput.set($event); jsonValid.set(false)"
+              ></textarea>
+            </mat-form-field>
+            @if (jsonError(); as err) {
+              <p class="error-text">{{ err }}</p>
+            } @else if (jsonValid()) {
+              <p class="success-text">Valid JSON</p>
+            }
+          </mat-card-content>
+          <mat-card-actions>
+            <button mat-flat-button (click)="formatJson()" [disabled]="!jsonInput().trim()">Format</button>
+            <button mat-button (click)="minifyJson()" [disabled]="!jsonInput().trim()">Minify</button>
+            <button mat-button (click)="copyText(jsonInput(), 'JSON')" [disabled]="!jsonInput().trim() || !clipboardSupported">
+              Copy
+            </button>
+            <button mat-button (click)="clearJson()" [disabled]="!jsonInput()">Clear</button>
+          </mat-card-actions>
+        </mat-card>
+
+        <!-- UUID Generator -->
+        <mat-card class="info-card">
+          <mat-card-header>
+            <div mat-card-avatar class="card-icon">
+              <mat-icon>fingerprint</mat-icon>
+            </div>
+            <mat-card-title>UUID Generator</mat-card-title>
+            <mat-card-subtitle>Generate random v4 UUIDs</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="highlight-value">
+              <span class="mono-value">{{ generatedUuid() }}</span>
+              <button mat-icon-button (click)="copyText(generatedUuid(), 'UUID')" aria-label="Copy UUID" [disabled]="!clipboardSupported">
+                <mat-icon>content_copy</mat-icon>
+              </button>
+            </div>
+          </mat-card-content>
+          <mat-card-actions>
+            <button mat-flat-button (click)="generateUuid()">
+              <mat-icon>autorenew</mat-icon>
+              Generate New
+            </button>
+          </mat-card-actions>
+        </mat-card>
+      </div>
+    </mat-tab>
+
+    <mat-tab label="Browser Info">
+      <div class="cards-grid tab-content">
+        <!-- Geolocation -->
+        <mat-card class="info-card geo-card">
+          <mat-card-header>
+            <div mat-card-avatar class="card-icon">
+              <mat-icon>location_on</mat-icon>
+            </div>
+            <mat-card-title>Geolocation</mat-card-title>
+            <mat-card-subtitle>navigator.geolocation</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            @if (geoLoading()) {
+              <mat-progress-bar mode="indeterminate" class="card-progress" aria-label="Requesting location"></mat-progress-bar>
+            }
+            @if (geoError(); as err) {
+              <p class="error-text">{{ err }}</p>
+            }
+            @if (geo(); as g) {
+              <div class="highlight-value">
+                <span class="mono-value">{{ g.latitude | number:'1.6-6' }}, {{ g.longitude | number:'1.6-6' }}</span>
+                <button mat-icon-button (click)="copyText(coordinatesText()!, 'Coordinates')" aria-label="Copy coordinates">
+                  <mat-icon>content_copy</mat-icon>
+                </button>
+              </div>
+              <dl class="info-list">
+                <dt>Latitude</dt>
+                <dd>{{ g.latitude | number:'1.6-6' }}</dd>
+                <dt>Longitude</dt>
+                <dd>{{ g.longitude | number:'1.6-6' }}</dd>
+                <dt>Accuracy</dt>
+                <dd>±{{ g.accuracy | number:'1.0-1' }} m</dd>
+                <dt>Altitude</dt>
+                <dd>{{ g.altitude !== null ? ((g.altitude | number:'1.0-1') + ' m') : 'N/A' }}</dd>
+                <dt>Heading</dt>
+                <dd>{{ g.heading !== null ? ((g.heading | number:'1.0-1') + '°') : 'N/A' }}</dd>
+                <dt>Speed</dt>
+                <dd>{{ g.speed !== null ? ((g.speed | number:'1.0-2') + ' m/s') : 'N/A' }}</dd>
+                <dt>Updated</dt>
+                <dd>{{ g.timestamp | date:'mediumTime' }}</dd>
+              </dl>
+            } @else if (!geoError()) {
+              <p class="muted-text">
+                {{ geoLoading() ? 'Requesting your location…' : 'Click below to prompt your browser for latitude and longitude.' }}
+              </p>
+            }
+          </mat-card-content>
+          <mat-card-actions>
+            <button mat-flat-button (click)="getLocation()" [disabled]="!geoSupported || geoLoading()">
+              <mat-icon>my_location</mat-icon>
+              Get Location
+            </button>
+            <button mat-button (click)="toggleWatchLocation()" [disabled]="!geoSupported">
+              <mat-icon>{{ watchingGeo() ? 'stop' : 'gps_fixed' }}</mat-icon>
+              {{ watchingGeo() ? 'Stop Watch' : 'Watch Live' }}
+            </button>
+          </mat-card-actions>
+        </mat-card>
+
+        <!-- Screen & Window -->
+        <mat-card class="info-card">
+          <mat-card-header>
+            <div mat-card-avatar class="card-icon">
+              <mat-icon>aspect_ratio</mat-icon>
+            </div>
+            <mat-card-title>Screen &amp; Window</mat-card-title>
+            <mat-card-subtitle>window.screen (live on resize)</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <dl class="info-list">
+              <dt>Viewport</dt>
+              <dd>{{ screen().viewportWidth }} × {{ screen().viewportHeight }} px</dd>
+              <dt>Screen</dt>
+              <dd>{{ screen().screenWidth }} × {{ screen().screenHeight }} px</dd>
+              <dt>Available</dt>
+              <dd>{{ screen().availWidth }} × {{ screen().availHeight }} px</dd>
+              <dt>Pixel Ratio</dt>
+              <dd>{{ screen().devicePixelRatio | number:'1.0-2' }}x</dd>
+              <dt>Color Depth</dt>
+              <dd>{{ screen().colorDepth }}-bit</dd>
+              <dt>Orientation</dt>
+              <dd>{{ screen().orientation }}</dd>
+            </dl>
+          </mat-card-content>
+        </mat-card>
+
+        <!-- Browser & System -->
+        <mat-card class="info-card">
+          <mat-card-header>
+            <div mat-card-avatar class="card-icon">
+              <mat-icon>computer</mat-icon>
+            </div>
+            <mat-card-title>Browser &amp; System</mat-card-title>
+            <mat-card-subtitle>navigator</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <dl class="info-list">
+              <dt>Status</dt>
+              <dd>
+                <span class="status-badge" [class.online]="browser().isOnline" [class.offline]="!browser().isOnline">
+                  {{ browser().isOnline ? 'Online' : 'Offline' }}
+                </span>
+              </dd>
+              <dt>Language</dt>
+              <dd>{{ browser().language }}</dd>
+              <dt>Languages</dt>
+              <dd>{{ browser().languages }}</dd>
+              <dt>Platform</dt>
+              <dd>{{ browser().platform }}</dd>
+              <dt>Timezone</dt>
+              <dd>{{ browser().timezone }}</dd>
+              <dt>CPU Cores</dt>
+              <dd>{{ browser().hardwareConcurrency ?? 'N/A' }}</dd>
+              <dt>Memory</dt>
+              <dd>{{ browser().deviceMemory !== null ? (browser().deviceMemory + ' GB') : 'N/A' }}</dd>
+              <dt>Touch Points</dt>
+              <dd>{{ browser().maxTouchPoints }}</dd>
+              <dt>Cookies</dt>
+              <dd>{{ browser().cookieEnabled ? 'Enabled' : 'Disabled' }}</dd>
+              <dt>Do Not Track</dt>
+              <dd>{{ browser().doNotTrack }}</dd>
+              <dt>User Agent</dt>
+              <dd class="wrap-text">{{ browser().userAgent }}</dd>
+            </dl>
+          </mat-card-content>
+        </mat-card>
+
+        <!-- Network Information -->
+        <mat-card class="info-card">
+          <mat-card-header>
+            <div mat-card-avatar class="card-icon">
+              <mat-icon>wifi</mat-icon>
+            </div>
+            <mat-card-title>Network Info</mat-card-title>
+            <mat-card-subtitle>navigator.connection</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            @if (network().supported) {
+              <dl class="info-list">
+                <dt>Effective Type</dt>
+                <dd>{{ network().effectiveType }}</dd>
+                <dt>Downlink</dt>
+                <dd>{{ network().downlink !== null ? (network().downlink + ' Mbps') : 'N/A' }}</dd>
+                <dt>RTT</dt>
+                <dd>{{ network().rtt !== null ? (network().rtt + ' ms') : 'N/A' }}</dd>
+                <dt>Save Data</dt>
+                <dd>{{ network().saveData ? 'Yes' : 'No' }}</dd>
+              </dl>
+            } @else {
+              <p class="muted-text">Network Information API is not supported in this browser.</p>
+            }
+          </mat-card-content>
+        </mat-card>
+
+        <!-- Battery Status -->
+        <mat-card class="info-card">
+          <mat-card-header>
+            <div mat-card-avatar class="card-icon">
+              <mat-icon>battery_full</mat-icon>
+            </div>
+            <mat-card-title>Battery Status</mat-card-title>
+            <mat-card-subtitle>navigator.getBattery()</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            @if (batteryLoading()) {
+              <mat-progress-bar mode="indeterminate" class="card-progress" aria-label="Loading battery status"></mat-progress-bar>
+              <p class="muted-text">Checking battery status…</p>
+            } @else if (battery().supported) {
+              <dl class="info-list">
+                <dt>Level</dt>
+                <dd>{{ battery().level }}%</dd>
+                <dt>Charging</dt>
+                <dd>{{ battery().charging ? 'Yes' : 'No' }}</dd>
+                <dt>Charge Time</dt>
+                <dd>{{ battery().chargingTime !== null ? (battery().chargingTime + ' s') : 'N/A' }}</dd>
+                <dt>Discharge Time</dt>
+                <dd>{{ battery().dischargingTime !== null ? (battery().dischargingTime + ' s') : 'N/A' }}</dd>
+              </dl>
+            } @else {
+              <p class="muted-text">Battery Status API is not supported or unavailable in this browser.</p>
+            }
+          </mat-card-content>
+        </mat-card>
+
+        <!-- Preferences & Storage -->
+        <mat-card class="info-card">
+          <mat-card-header>
+            <div mat-card-avatar class="card-icon">
+              <mat-icon>tune</mat-icon>
+            </div>
+            <mat-card-title>Preferences &amp; Storage</mat-card-title>
+            <mat-card-subtitle>matchMedia &amp; navigator.storage</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            @if (storageLoading()) {
+              <mat-progress-bar mode="indeterminate" class="card-progress" aria-label="Estimating storage usage"></mat-progress-bar>
+            }
+            <dl class="info-list">
+              <dt>Color Scheme</dt>
+              <dd>{{ preferences().colorScheme }}</dd>
+              <dt>Reduced Motion</dt>
+              <dd>{{ preferences().reducedMotion ? 'Preferred' : 'No preference' }}</dd>
+              <dt>Storage Used</dt>
+              <dd>{{ storageLoading() ? 'Calculating…' : (preferences().storageSupported && preferences().storageUsageMb !== null ? (preferences().storageUsageMb + ' MB') : 'N/A') }}</dd>
+              <dt>Storage Quota</dt>
+              <dd>{{ storageLoading() ? 'Calculating…' : (preferences().storageSupported && preferences().storageQuotaMb !== null ? (preferences().storageQuotaMb + ' MB') : 'N/A') }}</dd>
+            </dl>
+          </mat-card-content>
+        </mat-card>
+
+        <!-- Clipboard Quick Test -->
+        <mat-card class="info-card">
+          <mat-card-header>
+            <div mat-card-avatar class="card-icon">
+              <mat-icon>content_paste</mat-icon>
+            </div>
+            <mat-card-title>Clipboard</mat-card-title>
+            <mat-card-subtitle>navigator.clipboard</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            @if (clipboardLoading()) {
+              <mat-progress-bar mode="indeterminate" class="card-progress" aria-label="Reading clipboard"></mat-progress-bar>
+            }
+            @if (clipboardError(); as err) {
+              <p class="error-text">{{ err }}</p>
+            }
+            @if (clipboardText() !== null) {
+              <pre class="tool-output">{{ clipboardText() || '(empty clipboard)' }}</pre>
+            } @else if (!clipboardError()) {
+              <p class="muted-text">{{ clipboardLoading() ? 'Reading clipboard…' : 'Read text from your clipboard (requires browser permission).' }}</p>
+            }
+          </mat-card-content>
+          <mat-card-actions>
+            <button mat-button (click)="readClipboard()" [disabled]="!clipboardSupported || clipboardLoading()">
+              <mat-icon>content_paste_go</mat-icon>
+              Read Clipboard
+            </button>
+          </mat-card-actions>
+        </mat-card>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>

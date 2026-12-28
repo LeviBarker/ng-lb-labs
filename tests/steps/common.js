@@ -39,6 +39,31 @@ Then('the user should be redirected to the home page', async () => {
   await expect(page).toHaveURL(/\/$/);
 });
 
+Then('the user should be on {string}', async (path) => {
+  await expect(page).toHaveURL(new RegExp(`${path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`));
+});
+
+Then('the toolbar should link to the GitHub repository', async () => {
+  const link = page.locator('mat-toolbar a[aria-label="View source on GitHub"]');
+  await expect(link).toBeVisible();
+  await expect(link).toHaveAttribute('href', 'https://github.com/LeviBarker/ng-lb-labs');
+});
+
+Then('the page should have the Material back button', async () => {
+  const backButton = page.locator('app-back-button a.lab-back-button');
+  await expect(backButton).toBeVisible();
+  await expect(backButton).toContainText('Back');
+});
+
+When('the user clicks the Material back button', async () => {
+  await page.locator('app-back-button a.lab-back-button').click();
+});
+
+When('the user enters {string} in the date converter input', async (value) => {
+  const input = page.locator('input[placeholder*="1700000000"]');
+  await input.fill(value);
+});
+
 Then('the {string} font should be loaded', async (fontFamily) => {
   const preloadHref = await page
     .locator('link[rel="preload"][as="font"]')

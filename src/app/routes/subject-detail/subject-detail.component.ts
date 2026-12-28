@@ -6,16 +6,16 @@ import {AsyncPipe, JsonPipe} from '@angular/common';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {MatToolbar} from '@angular/material/toolbar';
 import {MatButton} from '@angular/material/button';
-import {MatIcon} from '@angular/material/icon';
 import {MatFormField, MatInput, MatLabel} from '@angular/material/input';
 import {Subject} from '../../models/subject';
 import {SubjectService} from '../../slices/subject/subject.service';
+import {BackButtonComponent} from '../../ui/back-button/back-button.component';
 
 const HOME_ROUTE = './homeschool';
 
 @Component({
   selector: 'app-subject-detail',
-  imports: [MatButton, MatIcon, MatToolbar, MatInput, MatFormField, MatLabel],
+  imports: [MatButton, MatToolbar, MatInput, MatFormField, MatLabel, BackButtonComponent],
   standalone: true,
   templateUrl: './subject-detail.component.html',
   styleUrl: './subject-detail.component.css',

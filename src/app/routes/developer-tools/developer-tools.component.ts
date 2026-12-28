@@ -1,11 +1,15 @@
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatCard, MatCardActions, MatCardContent, MatCardHeader, MatCardSubtitle, MatCardTitle } from '@angular/material/card';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
+import { MatInput } from '@angular/material/input';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatTab, MatTabGroup } from '@angular/material/tabs';
+import { BackButtonComponent } from '../../ui/back-button/back-button.component';
 
 interface NetworkConnection {
   effectiveType?: string;
@@ -92,13 +96,23 @@ interface PreferencesState {
   storageQuotaMb: string | null;
 }
 
+export interface DateConversionResult {
+  unixSeconds: string;
+  unixMs: string;
+  iso: string;
+  utc: string;
+  local: string;
+  relative: string;
+}
+
 @Component({
-  selector: 'app-browser-info',
+  selector: 'app-developer-tools',
   standalone: true,
   imports: [
-    RouterLink,
     DatePipe,
     DecimalPipe,
+    FormsModule,
+    BackButtonComponent,
     MatButton,
     MatIconButton,
     MatCard,
@@ -107,18 +121,48 @@ interface PreferencesState {
     MatCardHeader,
     MatCardSubtitle,
     MatCardTitle,
+    MatFormField,
+    MatLabel,
     MatIcon,
+    MatInput,
     MatProgressBar,
+    MatTab,
+    MatTabGroup,
   ],
-  templateUrl: './browser-info.component.html',
-  styleUrl: './browser-info.component.css',
+  templateUrl: './developer-tools.component.html',
+  styleUrl: './developer-tools.component.css',
 })
-export class BrowserInfoComponent implements OnInit, OnDestroy {
+export class DeveloperToolsComponent implements OnInit, OnDestroy {
   private readonly snackBar = inject(MatSnackBar);
 
   readonly geoSupported = typeof navigator !== 'undefined' && 'geolocation' in navigator;
   readonly clipboardSupported = typeof navigator !== 'undefined' && 'clipboard' in navigator;
 
+  // Date converter state
+  readonly dateInput = signal<string>(new Date().toISOString());
+  readonly dateConversion = computed<{ result: DateConversionResult | null; error: string | null }>(() =>
+    this.convertDateInput(this.dateInput())
+  );
+
+  // Base64 state
+  readonly base64Input = signal('');
+  readonly base64Output = signal('');
+  readonly base64Error = signal<string | null>(null);
+
+  // URL encode/decode state
+  readonly urlInput = signal('');
+  readonly urlOutput = signal('');
+  readonly urlError = signal<string | null>(null);
+
+  // JSON formatter state
+  readonly jsonInput = signal('');
+  readonly jsonError = signal<string | null>(null);
+  readonly jsonValid = signal(false);
+
+  // UUID generator state
+  readonly generatedUuid = signal(this.createUuid());
+
+  // Browser info state
   readonly geo = signal<GeoState | null>(null);
   readonly geoError = signal<string | null>(null);
   readonly geoLoading = signal(false);
@@ -204,6 +248,177 @@ export class BrowserInfoComponent implements OnInit, OnDestroy {
     }
   }
 
+  // Developer utility actions
+  setDateNow(): void {
+    this.dateInput.set(new Date().toISOString());
+  }
+
+  clearDateInput(): void {
+    this.dateInput.set('');
+  }
+
+  encodeBase64(): void {
+    this.base64Error.set(null);
+    try {
+      const bytes = new TextEncoder().encode(this.base64Input());
+      let binary = '';
+      for (const byte of bytes) {
+        binary += String.fromCharCode(byte);
+      }
+      this.base64Output.set(btoa(binary));
+    } catch {
+      this.base64Output.set('');
+      this.base64Error.set('Unable to encode input as Base64.');
+    }
+  }
+
+  decodeBase64(): void {
+    this.base64Error.set(null);
+    try {
+      const binary = atob(this.base64Input().trim());
+      const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+      this.base64Output.set(new TextDecoder().decode(bytes));
+    } catch {
+      this.base64Output.set('');
+      this.base64Error.set('Invalid Base64 input.');
+    }
+  }
+
+  clearBase64(): void {
+    this.base64Input.set('');
+    this.base64Output.set('');
+    this.base64Error.set(null);
+  }
+
+  encodeUrl(): void {
+    this.urlError.set(null);
+    this.urlOutput.set(encodeURIComponent(this.urlInput()));
+  }
+
+  decodeUrl(): void {
+    this.urlError.set(null);
+    try {
+      this.urlOutput.set(decodeURIComponent(this.urlInput()));
+    } catch {
+      this.urlOutput.set('');
+      this.urlError.set('Invalid URL-encoded input.');
+    }
+  }
+
+  clearUrl(): void {
+    this.urlInput.set('');
+    this.urlOutput.set('');
+    this.urlError.set(null);
+  }
+
+  formatJson(): void {
+    this.jsonError.set(null);
+    this.jsonValid.set(false);
+    try {
+      const parsed = JSON.parse(this.jsonInput());
+      this.jsonInput.set(JSON.stringify(parsed, null, 2));
+      this.jsonValid.set(true);
+    } catch (err) {
+      this.jsonError.set(err instanceof Error ? err.message : 'Invalid JSON.');
+    }
+  }
+
+  minifyJson(): void {
+    this.jsonError.set(null);
+    this.jsonValid.set(false);
+    try {
+      const parsed = JSON.parse(this.jsonInput());
+      this.jsonInput.set(JSON.stringify(parsed));
+      this.jsonValid.set(true);
+    } catch (err) {
+      this.jsonError.set(err instanceof Error ? err.message : 'Invalid JSON.');
+    }
+  }
+
+  clearJson(): void {
+    this.jsonInput.set('');
+    this.jsonError.set(null);
+    this.jsonValid.set(false);
+  }
+
+  generateUuid(): void {
+    this.generatedUuid.set(this.createUuid());
+  }
+
+  private createUuid(): string {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+      return crypto.randomUUID();
+    }
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+      const r = (Math.random() * 16) | 0;
+      const v = c === 'x' ? r : (r & 0x3) | 0x8;
+      return v.toString(16);
+    });
+  }
+
+  private convertDateInput(raw: string): { result: DateConversionResult | null; error: string | null } {
+    const trimmed = raw.trim();
+    if (!trimmed) {
+      return { result: null, error: null };
+    }
+
+    let date: Date;
+    if (/^-?\d+(\.\d+)?$/.test(trimmed)) {
+      const num = Number(trimmed);
+      const ms = Math.abs(num) >= 1e11 ? num : num * 1000;
+      date = new Date(ms);
+    } else {
+      date = new Date(trimmed);
+    }
+
+    if (Number.isNaN(date.getTime())) {
+      return {
+        result: null,
+        error: 'Could not parse date. Try an ISO string, date text, or Unix timestamp.',
+      };
+    }
+
+    return {
+      result: {
+        unixSeconds: String(Math.floor(date.getTime() / 1000)),
+        unixMs: String(date.getTime()),
+        iso: date.toISOString(),
+        utc: date.toUTCString(),
+        local: date.toLocaleString(),
+        relative: this.formatRelativeTime(date.getTime()),
+      },
+      error: null,
+    };
+  }
+
+  private formatRelativeTime(timestampMs: number): string {
+    const diffSeconds = Math.round((timestampMs - Date.now()) / 1000);
+    const abs = Math.abs(diffSeconds);
+    if (abs < 5) {
+      return 'just now';
+    }
+
+    const units: Array<{ label: string; seconds: number }> = [
+      { label: 'year', seconds: 31536000 },
+      { label: 'month', seconds: 2592000 },
+      { label: 'day', seconds: 86400 },
+      { label: 'hour', seconds: 3600 },
+      { label: 'minute', seconds: 60 },
+      { label: 'second', seconds: 1 },
+    ];
+
+    for (const unit of units) {
+      if (abs >= unit.seconds) {
+        const value = Math.floor(abs / unit.seconds);
+        const plural = value === 1 ? unit.label : `${unit.label}s`;
+        return diffSeconds < 0 ? `${value} ${plural} ago` : `in ${value} ${plural}`;
+      }
+    }
+
+    return 'just now';
+  }
+
+  // Browser info actions
   getLocation(): void {
     if (!this.geoSupported) {
       this.geoError.set('Geolocation is not supported in this browser.');
