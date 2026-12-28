@@ -95,6 +95,20 @@
 .g-empty h3 { margin: 0 0 6px; color: var(--g-text); }
 .g-empty p { margin: 0 0 16px; font-size: 0.9rem; }
 
+.g-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 40px 20px;
+  background: var(--g-surface);
+  border: 1px solid var(--g-border);
+  border-radius: var(--g-radius);
+  color: var(--g-text-muted);
+  font-size: 0.9rem;
+}
+
 .g-filter-chips {
   display: flex;
   gap: 8px;

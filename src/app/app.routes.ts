@@ -29,6 +29,7 @@ export const routes: Routes = [
   {
     path: 'garden',
     children: GARDEN_ROUTES,
+    canActivate: [authGuard],
   },
   {
     path: 'personal-dashboard',
@@ -67,7 +68,8 @@ export const visibleRoutes: VisibleRoute[] = [
   },
   {
     title: 'Garden Planner',
-    path: './garden'
+    path: './garden',
+    protected: true
   },
   {
     title: 'Browser Info Lab',

@@ -3,6 +3,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { CareTask, TASK_TYPE_META } from '../../models/garden.models';
 import { GardenStoreService } from '../../services/garden-store.service';
@@ -13,14 +14,14 @@ type TaskFilter = 'open' | 'today' | 'completed' | 'all';
 @Component({
   selector: 'app-garden-tasks',
   standalone: true,
-  imports: [MatButtonModule, MatIconModule, MatCheckboxModule, MatDialogModule, MatSnackBarModule],
+  imports: [MatButtonModule, MatIconModule, MatCheckboxModule, MatDialogModule, MatProgressSpinnerModule, MatSnackBarModule],
   template: `
     <header class="g-page-header">
       <div>
         <h1>Care Tasks</h1>
         <p>Stay on top of watering, feeding, pruning, and harvest reminders.</p>
       </div>
-      <button mat-flat-button type="button" (click)="openNewTask()">
+      <button mat-flat-button type="button" [disabled]="store.syncing()" (click)="openNewTask()">
         <mat-icon>add</mat-icon>
         New Task
       </button>
@@ -34,7 +35,12 @@ type TaskFilter = 'open' | 'today' | 'completed' | 'all';
       }
     </div>
 
-    @if (filteredTasks().length === 0) {
+    @if (store.syncing()) {
+      <div class="g-loading" role="status" aria-live="polite">
+        <mat-progress-spinner mode="indeterminate" diameter="36"></mat-progress-spinner>
+        <span>Loading care tasks…</span>
+      </div>
+    } @else if (filteredTasks().length === 0) {
       <div class="g-empty">
         <mat-icon>task_alt</mat-icon>
         <h3>No tasks in this view</h3>

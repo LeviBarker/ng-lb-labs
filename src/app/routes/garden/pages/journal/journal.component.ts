@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { JOURNAL_TYPE_META, JournalEntry, JournalEntryType } from '../../models/garden.models';
 import { GardenStoreService } from '../../services/garden-store.service';
@@ -10,14 +11,14 @@ import { JournalDialogComponent } from './journal-dialog.component';
 @Component({
   selector: 'app-garden-journal',
   standalone: true,
-  imports: [MatButtonModule, MatIconModule, MatDialogModule, MatSnackBarModule],
+  imports: [MatButtonModule, MatIconModule, MatDialogModule, MatProgressSpinnerModule, MatSnackBarModule],
   template: `
     <header class="g-page-header">
       <div>
         <h1>Journal & Harvests</h1>
         <p>Capture seasonal observations, soil amendments, and harvest weights.</p>
       </div>
-      <button mat-flat-button type="button" (click)="openNewEntry()">
+      <button mat-flat-button type="button" [disabled]="store.syncing()" (click)="openNewEntry()">
         <mat-icon>add</mat-icon>
         Log Entry
       </button>
@@ -32,7 +33,12 @@ import { JournalDialogComponent } from './journal-dialog.component';
       }
     </div>
 
-    @if (filteredEntries().length === 0) {
+    @if (store.syncing()) {
+      <div class="g-loading" role="status" aria-live="polite">
+        <mat-progress-spinner mode="indeterminate" diameter="36"></mat-progress-spinner>
+        <span>Loading journal entries…</span>
+      </div>
+    } @else if (filteredEntries().length === 0) {
       <div class="g-empty">
         <mat-icon>menu_book</mat-icon>
         <h3>Your garden journal is waiting</h3>

@@ -5,6 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { Plant, PlantCategory, SUN_LABELS } from '../../models/garden.models';
 import { GardenStoreService } from '../../services/garden-store.service';
@@ -13,14 +14,14 @@ import { PlantDialogComponent } from './plant-dialog.component';
 @Component({
   selector: 'app-garden-plants',
   standalone: true,
-  imports: [FormsModule, MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule, MatDialogModule, MatSnackBarModule],
+  imports: [FormsModule, MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule, MatDialogModule, MatProgressSpinnerModule, MatSnackBarModule],
   template: `
     <header class="g-page-header">
       <div>
         <h1>Plant Catalog</h1>
         <p>Browse spacing, watering cadence, harvest timing, and companion pairings.</p>
       </div>
-      <button mat-flat-button type="button" (click)="openAddPlantDialog()">
+      <button mat-flat-button type="button" [disabled]="store.syncing()" (click)="openAddPlantDialog()">
         <mat-icon>add</mat-icon>
         Add Custom Plant
       </button>
@@ -41,6 +42,12 @@ import { PlantDialogComponent } from './plant-dialog.component';
       </div>
     </div>
 
+    @if (store.syncing()) {
+      <div class="g-loading" role="status" aria-live="polite">
+        <mat-progress-spinner mode="indeterminate" diameter="36"></mat-progress-spinner>
+        <span>Loading plant catalog…</span>
+      </div>
+    } @else {
     <div class="plants-grid">
       @for (plant of filteredPlants(); track plant.id) {
         <article class="g-card plant-card">
@@ -83,6 +90,7 @@ import { PlantDialogComponent } from './plant-dialog.component';
         </article>
       }
     </div>
+    }
   `,
   styles: [`
     .filter-bar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }

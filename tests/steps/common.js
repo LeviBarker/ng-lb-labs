@@ -25,3 +25,17 @@ Then('the user should see {string}', async (text) => {
 Then('the user should see {int} route(s)/card(s)', async (number) => {
 
 })
+
+Then('the {string} card button should be disabled', async (title) => {
+  const card = page.locator('mat-card', { hasText: title });
+  await expect(card.locator('button')).toBeDisabled();
+});
+
+When('the user navigates to {string}', async (path) => {
+  await page.goto(`http://localhost:4200${path}`);
+});
+
+Then('the user should be redirected to the home page', async () => {
+  await expect(page).toHaveURL(/\/$/);
+});
+
