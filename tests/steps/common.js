@@ -39,3 +39,19 @@ Then('the user should be redirected to the home page', async () => {
   await expect(page).toHaveURL(/\/$/);
 });
 
+Then('the {string} font should be loaded', async (fontFamily) => {
+  const preloadHref = await page
+    .locator('link[rel="preload"][as="font"]')
+    .first()
+    .getAttribute('href');
+  expect(preloadHref).toBe('/fonts/material-icons.woff2');
+
+  const isLoaded = await page.evaluate(async (family) => {
+    await document.fonts.ready;
+    return [...document.fonts].some(
+      (font) => font.family.replace(/['"]/g, '') === family && font.status === 'loaded'
+    );
+  }, fontFamily);
+
+  expect(isLoaded).toBe(true);
+});
