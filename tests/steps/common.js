@@ -135,6 +135,6 @@ When('the user mocks weather API responses and requests zip {string}', async (zi
   });
 
   await page.locator('input[name="zipCode"]').fill(zip);
-  await page.locator('button[type="submit"]', { hasText: 'Get Guidance' }).click();
+  await page.locator('button[type="submit"][aria-label="Get Guidance"]').click();
 });
 

@@ -39,17 +39,16 @@
             name="zipCode"
             aria-label="US Zip Code"
           />
+          <button
+            mat-icon-button
+            matSuffix
+            type="submit"
+            aria-label="Get Guidance"
+            [disabled]="loading()"
+          >
+            <mat-icon>search</mat-icon>
+          </button>
         </mat-form-field>
-
-        <button
-          mat-flat-button
-          type="submit"
-          class="action-btn"
-          [disabled]="loading()"
-        >
-          <mat-icon>search</mat-icon>
-          Get Guidance
-        </button>
 
         <button
           mat-button
