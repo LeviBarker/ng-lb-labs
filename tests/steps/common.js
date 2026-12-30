@@ -80,3 +80,61 @@ Then('the {string} font should be loaded', async (fontFamily) => {
 
   expect(isLoaded).toBe(true);
 });
+
+When('the user mocks weather API responses and requests zip {string}', async (zip) => {
+  await page.route('https://api.zippopotam.us/us/*', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        places: [
+          {
+            'place name': 'Burlington',
+            'state abbreviation': 'VT',
+            latitude: '44.48',
+            longitude: '-73.21',
+          },
+        ],
+      }),
+    });
+  });
+
+  await page.route('https://api.open-meteo.com/v1/forecast*', async (route) => {
+    const times = Array.from({ length: 24 }, (_, h) => `2026-12-30T${String(h).padStart(2, '0')}:00`);
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        timezone: 'America/New_York',
+        current: {
+          temperature_2m: 22,
+          apparent_temperature: 14,
+          relative_humidity_2m: 58,
+          wind_speed_10m: 9,
+          wind_gusts_10m: 14,
+          surface_pressure: 1018,
+          weather_code: 3,
+        },
+        hourly: {
+          time: times,
+          temperature_2m: times.map((_, h) => (h >= 12 && h <= 15 ? 28 : 20)),
+          apparent_temperature: times.map((_, h) => (h >= 12 && h <= 15 ? 22 : 12)),
+          relative_humidity_2m: times.map(() => 58),
+          wind_speed_10m: times.map(() => 9),
+          wind_gusts_10m: times.map(() => 14),
+          weather_code: times.map(() => 3),
+        },
+        daily: {
+          temperature_2m_max: [28],
+          temperature_2m_min: [18],
+          sunrise: ['2026-12-30T07:25'],
+          sunset: ['2026-12-30T16:20'],
+        },
+      }),
+    });
+  });
+
+  await page.locator('input[name="zipCode"]').fill(zip);
+  await page.locator('button[type="submit"]', { hasText: 'Get Guidance' }).click();
+});
+

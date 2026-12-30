@@ -1,0 +1,173 @@
+<div class="wood-burning-page">
+  <header class="page-header">
+    <div class="header-left">
+      <app-back-button route="/" ariaLabel="Back to home"></app-back-button>
+      <div>
+        <h1>Wood Burning Lab</h1>
+        <p class="subtitle">Daily wood stove timing, duration, and burn intensity from local weather</p>
+      </div>
+    </div>
+    @if (weather()) {
+      <button mat-button (click)="clear()">
+        <mat-icon>edit_location_alt</mat-icon>
+        Change Location
+      </button>
+    }
+  </header>
+
+  <mat-card class="location-card">
+    <mat-card-header>
+      <div mat-card-avatar class="card-icon">
+        <mat-icon>local_fire_department</mat-icon>
+      </div>
+      <mat-card-title>Check Today's Burn Plan</mat-card-title>
+      <mat-card-subtitle>Use your browser location or enter a 5-digit US zip code</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form class="location-form" (ngSubmit)="useZipCode()">
+        <mat-form-field appearance="outline" class="zip-field">
+          <mat-label>US Zip Code</mat-label>
+          <input
+            matInput
+            type="text"
+            inputmode="numeric"
+            maxlength="5"
+            placeholder="e.g., 97201"
+            [ngModel]="zipCode()"
+            (ngModelChange)="zipCode.set($event)"
+            name="zipCode"
+            aria-label="US Zip Code"
+          />
+        </mat-form-field>
+
+        <button
+          mat-flat-button
+          type="submit"
+          class="action-btn"
+          [disabled]="loading()"
+        >
+          <mat-icon>search</mat-icon>
+          Get Guidance
+        </button>
+
+        <button
+          mat-button
+          type="button"
+          class="action-btn"
+          (click)="useBrowserLocation()"
+          [disabled]="loading()"
+        >
+          <mat-icon>my_location</mat-icon>
+          Use My Location
+        </button>
+      </form>
+
+      @if (loading()) {
+        <div class="loading-row" role="status" aria-live="polite">
+          <mat-progress-spinner diameter="22" mode="indeterminate"></mat-progress-spinner>
+          <span>Fetching today's local forecast…</span>
+        </div>
+      }
+
+      @if (errorMessage(); as error) {
+        <p class="error-banner" role="alert">
+          <mat-icon>error_outline</mat-icon>
+          <span>{{ error }}</span>
+        </p>
+      }
+    </mat-card-content>
+  </mat-card>
+
+  @if (weather(); as w) {
+    @if (burnPlan(); as plan) {
+      <mat-card class="verdict-card" [class]="'verdict-card intensity-' + plan.intensity">
+        <mat-card-header>
+          <div mat-card-avatar class="card-icon verdict-icon">
+            <mat-icon>{{ plan.shouldBurn ? 'whatshot' : 'eco' }}</mat-icon>
+          </div>
+          <mat-card-subtitle>{{ w.locationLabel }} · {{ plan.intensityLabel }}</mat-card-subtitle>
+          <mat-card-title>{{ plan.verdictHeadline }}</mat-card-title>
+        </mat-card-header>
+
+        <mat-card-content>
+          <p class="verdict-summary">{{ plan.verdictSummary }}</p>
+
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <span class="metric-label">When to burn</span>
+              <span class="metric-value">{{ plan.recommendedWindow }}</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Duration</span>
+              <span class="metric-value">{{ plan.durationLabel }}</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Stove-top target</span>
+              <span class="metric-value">{{ plan.stoveTopTempRangeF }}</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Flue / stack target</span>
+              <span class="metric-value">{{ plan.flueTempRangeF }}</span>
+            </div>
+          </div>
+
+          <div class="weather-strip" aria-label="Current weather summary">
+            <span><strong>Now:</strong> {{ currentTempDisplay() }} ({{ w.conditionLabel }})</span>
+            <span><strong>Low / High:</strong> {{ rangeDisplay() }}</span>
+            <span><strong>Wind:</strong> {{ w.windSpeedMph }} mph (gusts {{ w.windGustsMph }})</span>
+            <span><strong>Humidity:</strong> {{ w.humidityPercent }}%</span>
+          </div>
+
+          <p class="draft-note">
+            <mat-icon>air</mat-icon>
+            <span><strong>Draft:</strong> {{ plan.draftNote }}</span>
+          </p>
+
+          @if (plan.advisories.length > 0) {
+            <div class="advisories">
+              <h3 class="section-label">Weather Advisories</h3>
+              <ul class="bullet-list">
+                @for (item of plan.advisories; track item) {
+                  <li>{{ item }}</li>
+                }
+              </ul>
+            </div>
+          }
+
+          <h3 class="section-label">Burn Tips</h3>
+          <ul class="bullet-list">
+            @for (tip of plan.tips; track tip) {
+              <li>{{ tip }}</li>
+            }
+          </ul>
+        </mat-card-content>
+      </mat-card>
+
+      @if (plan.hourlyPlan.length > 0) {
+        <mat-card class="schedule-card">
+          <mat-card-header>
+            <div mat-card-avatar class="card-icon">
+              <mat-icon>schedule</mat-icon>
+            </div>
+            <mat-card-title>Today's Hourly Burn Guide</mat-card-title>
+            <mat-card-subtitle>
+              {{ plan.burnHoursCount }} of {{ plan.hourlyPlan.length }} hours favor active burning
+            </mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="hourly-grid" role="list" aria-label="Hourly burn recommendations">
+              @for (slot of plan.hourlyPlan; track slot.time) {
+                <div class="hour-cell" [class]="'hour-cell slot-' + slot.intensity" role="listitem">
+                  <span class="hour-time">{{ slot.hourLabel }}</span>
+                  <span class="hour-temp">{{ slot.temperatureF }}°</span>
+                  <span class="hour-badge">{{ slot.intensityLabel }}</span>
+                </div>
+              }
+            </div>
+          </mat-card-content>
+        </mat-card>
+      }
+    }
+  }
+</div>

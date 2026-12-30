@@ -9,6 +9,7 @@ import {HomeschoolListComponent} from './routes/homeschool-list/homeschool-list.
 import {GARDEN_ROUTES} from './routes/garden/garden.routes';
 import {DeveloperToolsComponent} from './routes/developer-tools/developer-tools.component';
 import {SustainableBuyComponent} from './routes/sustainable-buy/sustainable-buy.component';
+import {WoodBurningComponent} from './routes/wood-burning/wood-burning.component';
 
 export const routes: Routes = [
   {
@@ -49,6 +50,10 @@ export const routes: Routes = [
     component: SustainableBuyComponent,
   },
   {
+    path: 'wood-burning',
+    component: WoodBurningComponent,
+  },
+  {
     path: '',
     component: HomeComponent,
     pathMatch: 'full'
@@ -83,6 +88,10 @@ export const visibleRoutes: VisibleRoute[] = [
   {
     title: 'Sustainable Buying Lab',
     path: './sustainable-buy'
+  },
+  {
+    title: 'Wood Burning Lab',
+    path: './wood-burning'
   },
   {
     title: '404 Page',

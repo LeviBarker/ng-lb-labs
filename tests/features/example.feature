@@ -30,3 +30,12 @@ Feature: Example feature
     When the user navigates to the home page
     Then the "Material Icons" font should be loaded
 
+  Scenario: Open Wood Burning Lab and get guidance by zip code
+    When the user navigates to the home page
+    Then the user should see "Wood Burning Lab"
+    When the user navigates to "/wood-burning"
+    Then the user should see "Check Today's Burn Plan"
+    And the page should have the Material back button
+    When the user mocks weather API responses and requests zip "05401"
+    Then the user should see "Burlington, VT 05401 · High Intensity"
+    And the user should see "Today's Hourly Burn Guide"
