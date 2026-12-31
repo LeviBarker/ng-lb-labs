@@ -38,12 +38,6 @@
   border-radius: 8px;
 }
 
-.brand-text {
-  font-size: 1.25rem;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-}
-
 .main-toolbar .actions {
   display: flex;
   justify-content: flex-end;
@@ -51,6 +45,7 @@
   gap: 8px;
 }
 
+.theme-toggle,
 .github-link {
   display: inline-flex;
   align-items: center;

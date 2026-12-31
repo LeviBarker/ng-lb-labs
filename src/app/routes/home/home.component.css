@@ -10,3 +10,60 @@
 .route-card {
   margin-top: 8px;
 }
+
+.route-card-header {
+  display: flex;
+  align-items: center;
+  padding-bottom: 8px;
+}
+
+.route-icon-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-bottom: 0;
+}
+
+.route-icon {
+  font-size: 22px;
+  width: 22px;
+  height: 22px;
+}
+
+.route-card-header h2 {
+  margin: 0;
+}
+
+.icon-school {
+  color: light-dark(#1d4ed8, #93c5fd);
+  background-color: light-dark(rgba(29, 78, 216, 0.12), rgba(147, 197, 253, 0.16));
+}
+
+.icon-garden {
+  color: light-dark(#15803d, #6ee7b7);
+  background-color: light-dark(rgba(21, 128, 61, 0.12), rgba(110, 231, 183, 0.16));
+}
+
+.icon-devtools {
+  color: light-dark(#0f766e, #5eead4);
+  background-color: light-dark(rgba(15, 118, 110, 0.12), rgba(94, 234, 212, 0.16));
+}
+
+.icon-eco {
+  color: light-dark(#16a34a, #86efac);
+  background-color: light-dark(rgba(22, 163, 74, 0.12), rgba(134, 239, 172, 0.16));
+}
+
+.icon-fire {
+  color: light-dark(#ea580c, #fb923c);
+  background-color: light-dark(rgba(234, 88, 12, 0.12), rgba(251, 146, 60, 0.16));
+}
+
+.icon-error {
+  color: light-dark(#dc2626, #fca5a5);
+  background-color: light-dark(rgba(220, 38, 38, 0.12), rgba(252, 165, 165, 0.16));
+}

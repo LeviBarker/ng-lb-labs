@@ -31,6 +31,24 @@ Then('the {string} card button should be disabled', async (title) => {
   await expect(card.locator('button')).toBeDisabled();
 });
 
+Then('each lab card should display a Material icon', async () => {
+  const cards = page.locator('app-home mat-card');
+  const count = await cards.count();
+  expect(count).toBeGreaterThan(0);
+  for (let i = 0; i < count; i++) {
+    const card = cards.nth(i);
+    const avatar = card.locator('mat-card-header [mat-card-avatar]');
+    const icon = avatar.locator('mat-icon');
+    const title = card.locator('mat-card-header [mat-card-title]');
+    await expect(icon).toBeVisible();
+    const iconText = (await icon.innerText()).trim();
+    expect(iconText.length).toBeGreaterThan(0);
+    const avatarBox = await avatar.boundingBox();
+    const titleBox = await title.boundingBox();
+    expect(avatarBox.x).toBeLessThan(titleBox.x);
+  }
+});
+
 When('the user navigates to {string}', async (path) => {
   await page.goto(`http://localhost:4200${path}`);
 });
@@ -138,3 +156,41 @@ When('the user mocks weather API responses and requests zip {string}', async (zi
   await page.locator('button[type="submit"][aria-label="Get Guidance"]').click();
 });
 
+When('the user navigates to the home page with system color scheme {string}', async (scheme) => {
+  await page.emulateMedia({ colorScheme: scheme });
+  await page.goto("http://localhost:4200");
+});
+
+Then('the toolbar should not contain the text {string}', async (text) => {
+  const toolbarText = await page.locator('mat-toolbar').innerText();
+  expect(toolbarText.toLowerCase()).not.toContain(text.toLowerCase());
+});
+
+Then('the document color scheme should be {string}', async (expectedScheme) => {
+  const hasLight = await page.locator('html').evaluate((el) => el.classList.contains('light-theme'));
+  const hasDark = await page.locator('html').evaluate((el) => el.classList.contains('dark-theme'));
+  if (hasLight) {
+    expect(expectedScheme).toBe('light');
+  } else if (hasDark) {
+    expect(expectedScheme).toBe('dark');
+  } else {
+    const prefersDark = await page.evaluate(() => window.matchMedia('(prefers-color-scheme: dark)').matches);
+    expect(prefersDark ? 'dark' : 'light').toBe(expectedScheme);
+  }
+  const computedColorScheme = await page.locator('html').evaluate((el) => getComputedStyle(el).colorScheme);
+  expect(computedColorScheme).toContain(expectedScheme);
+});
+
+Then('the theme toggle button should have aria-label {string}', async (label) => {
+  const button = page.locator('mat-toolbar button.theme-toggle');
+  await expect(button).toBeVisible();
+  await expect(button).toHaveAttribute('aria-label', label);
+});
+
+When('the user clicks the theme toggle button', async () => {
+  await page.locator('mat-toolbar button.theme-toggle').click();
+});
+
+When('the user reloads the page', async () => {
+  await page.reload();
+});
