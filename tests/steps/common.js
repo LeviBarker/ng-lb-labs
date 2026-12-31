@@ -33,16 +33,17 @@ Then('the {string} card button should be disabled', async (title) => {
 
 Then('the {string} card should show a lock icon and sign-in hint', async (title) => {
   const card = page.locator('mat-card', { hasText: title });
-  const lockIcon = card.locator('mat-icon.route-lock-icon');
-  await expect(lockIcon).toBeVisible();
-  await expect(lockIcon).toHaveText('lock');
-  await expect(card.locator('.route-lock-hint')).toContainText('Sign in with Google to open');
+  await expect(card.locator('mat-icon', { hasText: /^lock$/ })).toHaveCount(1);
   await expect(card.locator('button mat-icon')).toHaveText('lock');
+  const hint = card.locator('.route-lock-hint');
+  await expect(hint).toContainText('Sign in with Google to open');
+  const fontStyle = await hint.evaluate((el) => getComputedStyle(el).fontStyle);
+  expect(fontStyle).toBe('italic');
 });
 
 Then('the {string} card should not show a lock icon', async (title) => {
   const card = page.locator('mat-card', { hasText: title });
-  await expect(card.locator('mat-icon.route-lock-icon')).toHaveCount(0);
+  await expect(card.locator('mat-icon', { hasText: /^lock$/ })).toHaveCount(0);
   await expect(card.locator('.route-lock-hint')).toHaveCount(0);
   await expect(card.locator('button mat-icon')).toHaveText('launch');
 });

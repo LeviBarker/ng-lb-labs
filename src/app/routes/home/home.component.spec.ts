@@ -28,21 +28,24 @@ describe('HomeComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should show lock icon and sign-in hint on protected cards when signed out', () => {
+  it('should show a single lock icon in the button and italic sign-in hint on protected cards when signed out', () => {
     const cards = Array.from(fixture.nativeElement.querySelectorAll('mat-card')) as HTMLElement[];
     const gardenCard = cards.find((card) => card.textContent?.includes('Garden Planner'));
     const devToolsCard = cards.find((card) => card.textContent?.includes('Developer Tools'));
 
     expect(gardenCard).toBeDefined();
     expect(gardenCard?.classList.contains('route-card-locked')).toBeTrue();
-    expect(gardenCard?.querySelector('.route-lock-icon')?.textContent?.trim()).toBe('lock');
-    expect(gardenCard?.querySelector('.route-lock-hint')?.textContent).toContain('Sign in with Google to open');
+    const gardenLockIcons = Array.from(gardenCard?.querySelectorAll('mat-icon') ?? [])
+      .filter((icon) => icon.textContent?.trim() === 'lock');
+    expect(gardenLockIcons.length).toBe(1);
+    const hint = gardenCard?.querySelector('.route-lock-hint') as HTMLElement | null;
+    expect(hint?.textContent).toContain('Sign in with Google to open');
+    expect(hint ? getComputedStyle(hint).fontStyle : '').toBe('italic');
     expect((gardenCard?.querySelector('button') as HTMLButtonElement).disabled).toBeTrue();
     expect(gardenCard?.querySelector('button mat-icon')?.textContent?.trim()).toBe('lock');
 
     expect(devToolsCard).toBeDefined();
     expect(devToolsCard?.classList.contains('route-card-locked')).toBeFalse();
-    expect(devToolsCard?.querySelector('.route-lock-icon')).toBeNull();
     expect(devToolsCard?.querySelector('.route-lock-hint')).toBeNull();
     expect((devToolsCard?.querySelector('button') as HTMLButtonElement).disabled).toBeFalse();
     expect(devToolsCard?.querySelector('button mat-icon')?.textContent?.trim()).toBe('launch');
@@ -57,7 +60,6 @@ describe('HomeComponent', () => {
 
     expect(gardenCard).toBeDefined();
     expect(gardenCard?.classList.contains('route-card-locked')).toBeFalse();
-    expect(gardenCard?.querySelector('.route-lock-icon')).toBeNull();
     expect(gardenCard?.querySelector('.route-lock-hint')).toBeNull();
     expect((gardenCard?.querySelector('button') as HTMLButtonElement).disabled).toBeFalse();
     expect(gardenCard?.querySelector('button mat-icon')?.textContent?.trim()).toBe('launch');

@@ -42,15 +42,6 @@
   border-color: light-dark(rgba(0, 0, 0, 0.14), rgba(255, 255, 255, 0.14));
 }
 
-.route-lock-icon {
-  margin-left: auto;
-  color: light-dark(rgba(0, 0, 0, 0.54), rgba(255, 255, 255, 0.6));
-  font-size: 20px;
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-}
-
 .route-card-actions {
   display: flex;
   align-items: center;
@@ -64,6 +55,7 @@
 
 .route-lock-hint {
   font-size: 0.875rem;
+  font-style: italic;
   color: light-dark(rgba(0, 0, 0, 0.6), rgba(255, 255, 255, 0.68));
 }
 
