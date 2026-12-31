@@ -1,7 +1,9 @@
 @for (route of visibleRoutes; track route.title) {
   <mat-card class="route-card">
     <mat-card-header class="route-card-header">
-      <mat-icon class="route-icon" aria-hidden="true">{{ route.icon }}</mat-icon>
+      <div mat-card-avatar class="route-icon-avatar {{ route.iconClass }}" aria-hidden="true">
+        <mat-icon class="route-icon">{{ route.icon }}</mat-icon>
+      </div>
       <h2 mat-card-title>{{ route.title }}</h2>
     </mat-card-header>
 

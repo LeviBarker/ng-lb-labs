@@ -36,10 +36,16 @@ Then('each lab card should display a Material icon', async () => {
   const count = await cards.count();
   expect(count).toBeGreaterThan(0);
   for (let i = 0; i < count; i++) {
-    const icon = cards.nth(i).locator('mat-card-header mat-icon');
+    const card = cards.nth(i);
+    const avatar = card.locator('mat-card-header [mat-card-avatar]');
+    const icon = avatar.locator('mat-icon');
+    const title = card.locator('mat-card-header [mat-card-title]');
     await expect(icon).toBeVisible();
     const iconText = (await icon.innerText()).trim();
     expect(iconText.length).toBeGreaterThan(0);
+    const avatarBox = await avatar.boundingBox();
+    const titleBox = await title.boundingBox();
+    expect(avatarBox.x).toBeLessThan(titleBox.x);
   }
 });
 
