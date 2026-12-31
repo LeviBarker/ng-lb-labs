@@ -28,13 +28,13 @@ export const visibleRoutes: VisibleRoute[] = [
     iconClass: 'icon-devtools'
   },
   {
-    title: 'Sustainable Buying Lab',
+    title: 'Sustainable Buying',
     path: './sustainable-buy',
     icon: 'eco',
     iconClass: 'icon-eco'
   },
   {
-    title: 'Wood Burning Lab',
+    title: 'Wood Burning',
     path: './wood-burning',
     icon: 'local_fire_department',
     iconClass: 'icon-fire'

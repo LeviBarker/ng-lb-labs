@@ -33,9 +33,9 @@ Feature: Example feature
     When the user navigates to the home page
     Then the "Material Icons" font should be loaded
 
-  Scenario: Open Wood Burning Lab and get guidance by zip code
+  Scenario: Open Wood Burning and get guidance by zip code
     When the user navigates to the home page
-    Then the user should see "Wood Burning Lab"
+    Then the user should see "Wood Burning"
     When the user navigates to "/wood-burning"
     Then the user should see "Check Today's Burn Plan"
     And the page should have the Material back button
@@ -66,7 +66,7 @@ Feature: Example feature
     When the user navigates to the home page
     Then the home container max-width should be "650px"
     When the user searches for "wood" on the home page
-    Then the user should see 1 lab card matching "Wood Burning Lab"
+    Then the user should see 1 lab card matching "Wood Burning"
     When the user clears the home search
     Then the user should see "Developer Tools"
     And the user should see "Garden Planner"
