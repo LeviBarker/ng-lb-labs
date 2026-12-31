@@ -31,6 +31,22 @@ Then('the {string} card button should be disabled', async (title) => {
   await expect(card.locator('button')).toBeDisabled();
 });
 
+Then('the {string} card should show a lock icon and sign-in hint', async (title) => {
+  const card = page.locator('mat-card', { hasText: title });
+  const lockIcon = card.locator('mat-icon.route-lock-icon');
+  await expect(lockIcon).toBeVisible();
+  await expect(lockIcon).toHaveText('lock');
+  await expect(card.locator('.route-lock-hint')).toContainText('Sign in with Google to open');
+  await expect(card.locator('button mat-icon')).toHaveText('lock');
+});
+
+Then('the {string} card should not show a lock icon', async (title) => {
+  const card = page.locator('mat-card', { hasText: title });
+  await expect(card.locator('mat-icon.route-lock-icon')).toHaveCount(0);
+  await expect(card.locator('.route-lock-hint')).toHaveCount(0);
+  await expect(card.locator('button mat-icon')).toHaveText('launch');
+});
+
 Then('each lab card should display a Material icon', async () => {
   const cards = page.locator('app-home mat-card');
   const count = await cards.count();

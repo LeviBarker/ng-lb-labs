@@ -38,6 +38,35 @@
   margin: 0;
 }
 
+.route-card-locked {
+  border-color: light-dark(rgba(0, 0, 0, 0.14), rgba(255, 255, 255, 0.14));
+}
+
+.route-lock-icon {
+  margin-left: auto;
+  color: light-dark(rgba(0, 0, 0, 0.54), rgba(255, 255, 255, 0.6));
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.route-card-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.route-action-wrapper {
+  display: inline-flex;
+}
+
+.route-lock-hint {
+  font-size: 0.875rem;
+  color: light-dark(rgba(0, 0, 0, 0.6), rgba(255, 255, 255, 0.68));
+}
+
 .icon-school {
   color: light-dark(#1d4ed8, #93c5fd);
   background-color: light-dark(rgba(29, 78, 216, 0.12), rgba(147, 197, 253, 0.16));

@@ -8,6 +8,8 @@ Feature: Example feature
     And the user should see "Garden Planner"
     And the user should see "Developer Tools"
     And the "Garden Planner" card button should be disabled
+    And the "Garden Planner" card should show a lock icon and sign-in hint
+    And the "Developer Tools" card should not show a lock icon
     And the user should see "404 Page"
     And each lab card should display a Material icon
     And the toolbar should link to the GitHub repository

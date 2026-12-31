@@ -1,17 +1,37 @@
 @for (route of visibleRoutes; track route.title) {
-  <mat-card class="route-card">
+  <mat-card class="route-card" [class.route-card-locked]="isLocked(route)">
     <mat-card-header class="route-card-header">
       <div mat-card-avatar class="route-icon-avatar {{ route.iconClass }}" aria-hidden="true">
         <mat-icon class="route-icon">{{ route.icon }}</mat-icon>
       </div>
       <h2 mat-card-title>{{ route.title }}</h2>
+      @if (isLocked(route)) {
+        <mat-icon
+          class="route-lock-icon"
+          aria-hidden="true"
+          matTooltip="Sign in with Google to open"
+        >lock</mat-icon>
+      }
     </mat-card-header>
 
-    <mat-card-content>
-      <button [disabled]="route.protected && !loginStore.user()" mat-button (click)="open(route.path)">
-        <mat-icon>launch</mat-icon>
-        Open
-      </button>
+    <mat-card-content class="route-card-actions">
+      <span
+        class="route-action-wrapper"
+        [matTooltip]="isLocked(route) ? 'Sign in with Google to open' : ''"
+      >
+        <button
+          [disabled]="isLocked(route)"
+          mat-button
+          (click)="open(route.path)"
+          [attr.aria-label]="isLocked(route) ? route.title + ' (sign in with Google to open)' : 'Open ' + route.title"
+        >
+          <mat-icon>{{ isLocked(route) ? 'lock' : 'launch' }}</mat-icon>
+          Open
+        </button>
+      </span>
+      @if (isLocked(route)) {
+        <span class="route-lock-hint">Sign in with Google to open</span>
+      }
     </mat-card-content>
   </mat-card>
 }
