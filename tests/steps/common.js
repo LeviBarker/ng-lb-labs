@@ -225,3 +225,22 @@ Then('the favicon should match the app icon', async () => {
   expect(icoRes.status()).toBe(200);
 });
 
+Then('the home container max-width should be {string}', async (expected) => {
+  const maxWidth = await page.locator('app-home .home-container').evaluate((el) => getComputedStyle(el).maxWidth);
+  expect(maxWidth).toBe(expected);
+});
+
+When('the user searches for {string} on the home page', async (query) => {
+  await page.locator('input[aria-label="Search labs"]').fill(query);
+});
+
+Then('the user should see {int} lab card matching {string}', async (count, title) => {
+  const cards = page.locator('app-home mat-card');
+  await expect(cards).toHaveCount(count);
+  await expect(cards.first()).toContainText(title);
+});
+
+When('the user clears the home search', async () => {
+  await page.locator('button[aria-label="Clear search"]').click();
+});
+

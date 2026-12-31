@@ -7,6 +7,22 @@
   height: 24px;
 }
 
+.home-container {
+  max-width: 650px;
+  margin: 0 auto;
+}
+
+.home-search {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.home-empty-state {
+  margin-top: 24px;
+  text-align: center;
+  color: light-dark(rgba(0, 0, 0, 0.6), rgba(255, 255, 255, 0.68));
+}
+
 .route-card {
   margin-top: 8px;
 }

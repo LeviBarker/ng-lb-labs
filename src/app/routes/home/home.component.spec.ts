@@ -64,4 +64,38 @@ describe('HomeComponent', () => {
     expect((gardenCard?.querySelector('button') as HTMLButtonElement).disabled).toBeFalse();
     expect(gardenCard?.querySelector('button mat-icon')?.textContent?.trim()).toBe('launch');
   });
+
+  it('should constrain the home screen container to a 650px max-width', () => {
+    const container = fixture.nativeElement.querySelector('.home-container') as HTMLElement | null;
+    expect(container).not.toBeNull();
+    expect(getComputedStyle(container!).maxWidth).toBe('650px');
+  });
+
+  it('should filter lab cards with the search bar and clear the search', () => {
+    const input = fixture.nativeElement.querySelector('input[aria-label="Search labs"]') as HTMLInputElement;
+    expect(input).not.toBeNull();
+
+    input.value = 'garden';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    let cards = Array.from(fixture.nativeElement.querySelectorAll('mat-card')) as HTMLElement[];
+    expect(cards.length).toBe(1);
+    expect(cards[0].textContent).toContain('Garden Planner');
+
+    input.value = 'nonexistent-lab-xyz';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    cards = Array.from(fixture.nativeElement.querySelectorAll('mat-card')) as HTMLElement[];
+    expect(cards.length).toBe(0);
+    expect(fixture.nativeElement.querySelector('.home-empty-state')?.textContent).toContain('No labs match');
+
+    const clearButton = fixture.nativeElement.querySelector('button[aria-label="Clear search"]') as HTMLButtonElement;
+    clearButton.click();
+    fixture.detectChanges();
+
+    cards = Array.from(fixture.nativeElement.querySelectorAll('mat-card')) as HTMLElement[];
+    expect(cards.length).toBe(component.visibleRoutes.length);
+  });
 });

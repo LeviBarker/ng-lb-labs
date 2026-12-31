@@ -62,3 +62,11 @@ Feature: Example feature
     Then the page title should be "Labs"
     And the favicon should match the app icon
 
+  Scenario: Home screen caps width at 650px and filters labs via search
+    When the user navigates to the home page
+    Then the home container max-width should be "650px"
+    When the user searches for "wood" on the home page
+    Then the user should see 1 lab card matching "Wood Burning Lab"
+    When the user clears the home search
+    Then the user should see "Developer Tools"
+    And the user should see "Garden Planner"
