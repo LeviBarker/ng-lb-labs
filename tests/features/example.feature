@@ -55,3 +55,8 @@ Feature: Example feature
     Then the document color scheme should be "light"
     And the theme toggle button should have aria-label "Switch to dark mode"
 
+  Scenario: Page title and favicon match app branding
+    When the user navigates to the home page
+    Then the page title should be "Labs"
+    And the favicon should match the app icon
+
