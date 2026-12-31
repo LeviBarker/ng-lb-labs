@@ -1,9 +1,18 @@
 <mat-toolbar color="primary" class="main-toolbar">
-  <a routerLink="/" class="brand-logo" aria-label="labs home">
+  <a routerLink="/" class="brand-logo" aria-label="Home">
     <img src="icons/icon.svg" alt="" class="brand-icon" width="32" height="32" />
-    <span class="brand-text">labs</span>
   </a>
   <div class="actions">
+    <button
+      mat-icon-button
+      type="button"
+      (click)="themeService.toggle()"
+      [attr.aria-label]="themeService.isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
+      [matTooltip]="themeService.isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
+      class="theme-toggle"
+    >
+      <mat-icon>{{ themeService.isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+    </button>
     <a
       mat-icon-button
       href="https://github.com/LeviBarker/ng-lb-labs"

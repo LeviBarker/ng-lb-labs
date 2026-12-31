@@ -6,15 +6,23 @@
 @include mat.core();
 
 html {
-  color-scheme: dark;
+  color-scheme: light dark;
 
   @include mat.theme((
     color: (
-      theme-type: dark,
+      theme-type: color-scheme,
       primary: theme-colors.$primary-palette,
       tertiary: theme-colors.$tertiary-palette,
     ),
     typography: Roboto,
     density: 0,
   ));
+}
+
+html.light-theme {
+  color-scheme: light;
+}
+
+html.dark-theme {
+  color-scheme: dark;
 }

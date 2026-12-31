@@ -9,7 +9,17 @@
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#0c1605">
+  <meta name="theme-color" content="#f1fee0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0c1605" media="(prefers-color-scheme: dark)">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('theme-preference');
+        if (saved === 'light') document.documentElement.classList.add('light-theme');
+        else if (saved === 'dark') document.documentElement.classList.add('dark-theme');
+      } catch (e) {}
+    })();
+  </script>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">

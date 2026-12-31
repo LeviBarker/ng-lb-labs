@@ -67,6 +67,7 @@ export const routes: Routes = [
 export interface VisibleRoute {
   title: string;
   path: string;
+  icon: string;
   protected?: boolean;
 }
 
@@ -74,27 +75,33 @@ export const visibleRoutes: VisibleRoute[] = [
   {
     title: 'Homeschool App',
     path: './homeschool',
+    icon: 'school',
     protected: true
   },
   {
     title: 'Garden Planner',
     path: './garden',
+    icon: 'local_florist',
     protected: true
   },
   {
     title: 'Developer Tools',
-    path: './developer-tools'
+    path: './developer-tools',
+    icon: 'build'
   },
   {
     title: 'Sustainable Buying Lab',
-    path: './sustainable-buy'
+    path: './sustainable-buy',
+    icon: 'eco'
   },
   {
     title: 'Wood Burning Lab',
-    path: './wood-burning'
+    path: './wood-burning',
+    icon: 'local_fire_department'
   },
   {
     title: '404 Page',
-    path: './fake-page'
+    path: './fake-page',
+    icon: 'error_outline'
   }
 ]

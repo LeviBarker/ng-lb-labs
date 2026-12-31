@@ -9,11 +9,12 @@ import {Subject} from './models/subject';
 import {RouterLink, RouterOutlet} from '@angular/router';
 import {MatToolbar} from '@angular/material/toolbar';
 import {MatIcon} from '@angular/material/icon';
-import {MatButton, MatIconAnchor} from '@angular/material/button';
+import {MatButton, MatIconAnchor, MatIconButton} from '@angular/material/button';
 import {MatTooltip} from '@angular/material/tooltip';
 import {MatProgressSpinner} from '@angular/material/progress-spinner';
 import { HomeschoolStandardsRepository } from './slices/homeschool-standards/homeschool-standards.repository';
 import { SwUpdateService } from './services/sw-update.service';
+import { ThemeService } from './services/theme.service';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { JsonPipe } from '@angular/common';
 
@@ -29,6 +30,7 @@ import { JsonPipe } from '@angular/common';
     MatIcon,
     MatButton,
     MatIconAnchor,
+    MatIconButton,
     MatTooltip,
     MatProgressSpinner,
     JsonPipe
@@ -42,6 +44,7 @@ export class AppComponent implements OnInit, OnDestroy {
   private readonly auth = inject(Auth);
   private readonly subjectService = inject(SubjectService);
   protected readonly loginStore = inject(LoginStore);
+  protected readonly themeService = inject(ThemeService);
   private readonly subjectStore = inject(SubjectStore);
   private readonly subscriptions = new Subscription();
   private readonly homeschoolStandardsRepository = inject(HomeschoolStandardsRepository);

@@ -9,6 +9,7 @@ Feature: Example feature
     And the user should see "Developer Tools"
     And the "Garden Planner" card button should be disabled
     And the user should see "404 Page"
+    And each lab card should display a Material icon
     And the toolbar should link to the GitHub repository
 
   Scenario: Open Developer Tools and use Date Converter
@@ -39,3 +40,18 @@ Feature: Example feature
     When the user mocks weather API responses and requests zip "05401"
     Then the user should see "Burlington, VT 05401 · High Intensity"
     And the user should see "Today's Hourly Burn Guide"
+
+  Scenario: Toolbar hides labs label and toggles light and dark mode
+    When the user navigates to the home page with system color scheme "light"
+    Then the toolbar should not contain the text "labs"
+    And the document color scheme should be "light"
+    And the theme toggle button should have aria-label "Switch to dark mode"
+    When the user clicks the theme toggle button
+    Then the document color scheme should be "dark"
+    And the theme toggle button should have aria-label "Switch to light mode"
+    When the user reloads the page
+    Then the document color scheme should be "dark"
+    When the user clicks the theme toggle button
+    Then the document color scheme should be "light"
+    And the theme toggle button should have aria-label "Switch to dark mode"
+

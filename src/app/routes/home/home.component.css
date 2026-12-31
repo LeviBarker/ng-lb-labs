@@ -10,3 +10,18 @@
 .route-card {
   margin-top: 8px;
 }
+
+.route-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.route-icon {
+  color: var(--mat-sys-primary);
+  flex-shrink: 0;
+}
+
+.route-card-header h2 {
+  margin: 0;
+}
