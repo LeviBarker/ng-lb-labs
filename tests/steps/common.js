@@ -194,3 +194,17 @@ When('the user clicks the theme toggle button', async () => {
 When('the user reloads the page', async () => {
   await page.reload();
 });
+
+Then('the page title should be {string}', async (expectedTitle) => {
+  await expect(page).toHaveTitle(expectedTitle);
+});
+
+Then('the favicon should match the app icon', async () => {
+  const svgHref = await page.locator('link[rel="icon"][type="image/svg+xml"]').getAttribute('href');
+  expect(svgHref).toBe('icons/icon.svg');
+  const icoHref = await page.locator('link[rel="icon"][type="image/x-icon"]').getAttribute('href');
+  expect(icoHref).toBe('favicon.ico');
+  const icoRes = await page.request.get('http://localhost:4200/favicon.ico');
+  expect(icoRes.status()).toBe(200);
+});
+
