@@ -1,18 +1,62 @@
-@for (route of visibleRoutes; track route.title) {
-  <mat-card class="route-card">
-    <mat-card-header class="route-card-header">
-      <div mat-card-avatar class="route-icon-avatar {{ route.iconClass }}" aria-hidden="true">
-        <mat-icon class="route-icon">{{ route.icon }}</mat-icon>
-      </div>
-      <h2 mat-card-title>{{ route.title }}</h2>
-    </mat-card-header>
-
-    <mat-card-content>
-      <button [disabled]="route.protected && !loginStore.user()" mat-button (click)="open(route.path)">
-        <mat-icon>launch</mat-icon>
-        Open
+<div class="home-container">
+  <mat-form-field appearance="outline" class="home-search" subscriptSizing="dynamic">
+    <mat-icon matPrefix>search</mat-icon>
+    <mat-label>Search labs</mat-label>
+    <input
+      matInput
+      type="search"
+      [value]="searchQuery()"
+      (input)="onSearchInput($event)"
+      placeholder="Filter labs..."
+      aria-label="Search labs"
+    />
+    @if (searchQuery()) {
+      <button
+        mat-icon-button
+        matSuffix
+        type="button"
+        aria-label="Clear search"
+        (click)="clearSearch()"
+      >
+        <mat-icon>close</mat-icon>
       </button>
-    </mat-card-content>
-  </mat-card>
-}
+    }
+  </mat-form-field>
+
+  @for (route of filteredRoutes(); track route.title) {
+    <mat-card class="route-card" [class.route-card-locked]="isLocked(route)">
+      <mat-card-header class="route-card-header">
+        <div mat-card-avatar class="route-icon-avatar {{ route.iconClass }}" aria-hidden="true">
+          <mat-icon class="route-icon">{{ route.icon }}</mat-icon>
+        </div>
+        <h2 mat-card-title>{{ route.title }}</h2>
+      </mat-card-header>
+
+      <mat-card-content class="route-card-actions">
+        <span
+          class="route-action-wrapper"
+          [matTooltip]="isLocked(route) ? 'Sign in with Google to open' : ''"
+        >
+          <button
+            [disabled]="isLocked(route)"
+            mat-button
+            (click)="open(route.path)"
+            [attr.aria-label]="isLocked(route) ? route.title + ' (sign in with Google to open)' : 'Open ' + route.title"
+          >
+            <mat-icon>{{ isLocked(route) ? 'lock' : 'launch' }}</mat-icon>
+            Open
+          </button>
+        </span>
+        @if (isLocked(route)) {
+          <span class="route-lock-hint">Sign in with Google to open</span>
+        }
+      </mat-card-content>
+    </mat-card>
+  } @empty {
+    <div class="home-empty-state">
+      <p>No labs match "{{ searchQuery() }}".</p>
+      <button mat-button type="button" (click)="clearSearch()">Clear search</button>
+    </div>
+  }
+</div>
 

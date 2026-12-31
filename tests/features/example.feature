@@ -8,6 +8,8 @@ Feature: Example feature
     And the user should see "Garden Planner"
     And the user should see "Developer Tools"
     And the "Garden Planner" card button should be disabled
+    And the "Garden Planner" card should show a lock icon and sign-in hint
+    And the "Developer Tools" card should not show a lock icon
     And the user should see "404 Page"
     And each lab card should display a Material icon
     And the toolbar should link to the GitHub repository
@@ -31,9 +33,9 @@ Feature: Example feature
     When the user navigates to the home page
     Then the "Material Icons" font should be loaded
 
-  Scenario: Open Wood Burning Lab and get guidance by zip code
+  Scenario: Open Wood Burning and get guidance by zip code
     When the user navigates to the home page
-    Then the user should see "Wood Burning Lab"
+    Then the user should see "Wood Burning"
     When the user navigates to "/wood-burning"
     Then the user should see "Check Today's Burn Plan"
     And the page should have the Material back button
@@ -60,3 +62,11 @@ Feature: Example feature
     Then the page title should be "Labs"
     And the favicon should match the app icon
 
+  Scenario: Home screen caps width at 650px and filters labs via search
+    When the user navigates to the home page
+    Then the home container max-width should be "650px"
+    When the user searches for "wood" on the home page
+    Then the user should see 1 lab card matching "Wood Burning"
+    When the user clears the home search
+    Then the user should see "Developer Tools"
+    And the user should see "Garden Planner"

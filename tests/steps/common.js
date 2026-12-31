@@ -31,6 +31,23 @@ Then('the {string} card button should be disabled', async (title) => {
   await expect(card.locator('button')).toBeDisabled();
 });
 
+Then('the {string} card should show a lock icon and sign-in hint', async (title) => {
+  const card = page.locator('mat-card', { hasText: title });
+  await expect(card.locator('mat-icon', { hasText: /^lock$/ })).toHaveCount(1);
+  await expect(card.locator('button mat-icon')).toHaveText('lock');
+  const hint = card.locator('.route-lock-hint');
+  await expect(hint).toContainText('Sign in with Google to open');
+  const fontStyle = await hint.evaluate((el) => getComputedStyle(el).fontStyle);
+  expect(fontStyle).toBe('italic');
+});
+
+Then('the {string} card should not show a lock icon', async (title) => {
+  const card = page.locator('mat-card', { hasText: title });
+  await expect(card.locator('mat-icon', { hasText: /^lock$/ })).toHaveCount(0);
+  await expect(card.locator('.route-lock-hint')).toHaveCount(0);
+  await expect(card.locator('button mat-icon')).toHaveText('launch');
+});
+
 Then('each lab card should display a Material icon', async () => {
   const cards = page.locator('app-home mat-card');
   const count = await cards.count();
@@ -206,5 +223,24 @@ Then('the favicon should match the app icon', async () => {
   expect(icoHref).toBe('favicon.ico');
   const icoRes = await page.request.get('http://localhost:4200/favicon.ico');
   expect(icoRes.status()).toBe(200);
+});
+
+Then('the home container max-width should be {string}', async (expected) => {
+  const maxWidth = await page.locator('app-home .home-container').evaluate((el) => getComputedStyle(el).maxWidth);
+  expect(maxWidth).toBe(expected);
+});
+
+When('the user searches for {string} on the home page', async (query) => {
+  await page.locator('input[aria-label="Search labs"]').fill(query);
+});
+
+Then('the user should see {int} lab card matching {string}', async (count, title) => {
+  const cards = page.locator('app-home mat-card');
+  await expect(cards).toHaveCount(count);
+  await expect(cards.first()).toContainText(title);
+});
+
+When('the user clears the home search', async () => {
+  await page.locator('button[aria-label="Clear search"]').click();
 });
 
