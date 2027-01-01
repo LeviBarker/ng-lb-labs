@@ -1,0 +1,206 @@
+.notes-page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding-bottom: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.page-header,
+.header-left,
+.list-header,
+.editor-controls,
+.storage-picker,
+.form-actions,
+.hint-banner,
+.error-banner,
+.status-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.page-header {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.header-left h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+.subtitle {
+  margin: 2px 0 0;
+  font-size: 0.875rem;
+  opacity: 0.72;
+}
+
+mat-card-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+mat-card-content {
+  padding-top: 12px;
+}
+
+.card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  margin: 0;
+  border-radius: 50%;
+  background: light-dark(rgba(124, 58, 237, 0.12), rgba(196, 181, 253, 0.16));
+  color: light-dark(#6d28d9, #c4b5fd);
+}
+
+.note-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.editor-controls {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.storage-picker {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.storage-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+.toggle-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+.form-actions {
+  margin-left: auto;
+}
+
+.save-button mat-icon {
+  margin-right: 4px;
+}
+
+.hint-banner,
+.error-banner,
+.status-banner {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+}
+
+.hint-banner {
+  background: light-dark(rgba(37, 99, 235, 0.1), rgba(96, 165, 250, 0.16));
+  color: light-dark(#1d4ed8, #93c5fd);
+}
+
+.error-banner {
+  background: light-dark(rgba(220, 38, 38, 0.1), rgba(248, 113, 113, 0.16));
+  color: light-dark(#b91c1c, #fca5a5);
+}
+
+.status-banner {
+  background: light-dark(rgba(22, 163, 74, 0.1), rgba(74, 222, 128, 0.16));
+  color: light-dark(#15803d, #86efac);
+}
+
+.notes-list-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.list-header {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.list-header h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+
+.note-card-header {
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.note-title-block {
+  min-width: 0;
+}
+
+.storage-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.storage-badge-local {
+  background: light-dark(rgba(71, 85, 105, 0.12), rgba(148, 163, 184, 0.2));
+  color: light-dark(#334155, #e2e8f0);
+}
+
+.storage-badge-cloud {
+  background: light-dark(rgba(2, 132, 199, 0.12), rgba(56, 189, 248, 0.18));
+  color: light-dark(#0369a1, #7dd3fc);
+}
+
+.badge-icon {
+  font-size: 14px;
+  width: 14px;
+  height: 14px;
+}
+
+.note-body {
+  margin: 0;
+  white-space: pre-wrap;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 32px 16px;
+  border-radius: 12px;
+  border: 1px dashed light-dark(rgba(0, 0, 0, 0.18), rgba(255, 255, 255, 0.22));
+  opacity: 0.75;
+  text-align: center;
+}
+
+.empty-state p {
+  margin: 0;
+}

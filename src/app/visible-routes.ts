@@ -40,6 +40,12 @@ export const visibleRoutes: VisibleRoute[] = [
     iconClass: 'icon-fire'
   },
   {
+    title: 'Notes',
+    path: './notes',
+    icon: 'sticky_note_2',
+    iconClass: 'icon-notes'
+  },
+  {
     title: '404 Page',
     path: './fake-page',
     icon: 'error_outline',

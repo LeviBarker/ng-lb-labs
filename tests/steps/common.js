@@ -244,3 +244,30 @@ When('the user clears the home search', async () => {
   await page.locator('button[aria-label="Clear search"]').click();
 });
 
+Then('the GitHub button should appear to the left of the theme toggle button', async () => {
+  const githubBox = await page.locator('mat-toolbar a.github-link').boundingBox();
+  const themeBox = await page.locator('mat-toolbar button.theme-toggle').boundingBox();
+  expect(githubBox).not.toBeNull();
+  expect(themeBox).not.toBeNull();
+  expect(githubBox.x).toBeLessThan(themeBox.x);
+});
+
+When('the user creates a local note titled {string} with content {string}', async (title, content) => {
+  await page.locator('input[aria-label="Note title"]').fill(title);
+  await page.locator('textarea[aria-label="Note content"]').fill(content);
+  await page.locator('button.save-button').click();
+});
+
+When('the user selects the {string} storage option in the note editor', async (label) => {
+  await page.locator('mat-button-toggle-group[aria-label="Storage destination"] mat-button-toggle', { hasText: label }).click();
+});
+
+Then('the note save button should be disabled', async () => {
+  await expect(page.locator('button.save-button')).toBeDisabled();
+});
+
+When('the user deletes the note titled {string}', async (title) => {
+  await page.locator(`button[aria-label="Delete ${title}"]`).click();
+});
+
+

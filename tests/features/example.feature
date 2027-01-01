@@ -70,3 +70,26 @@ Feature: Example feature
     When the user clears the home search
     Then the user should see "Developer Tools"
     And the user should see "Garden Planner"
+
+  Scenario: GitHub button appears to the left of the dark mode toggle
+    When the user navigates to the home page
+    Then the GitHub button should appear to the left of the theme toggle button
+
+  Scenario: Open Notes lab and manage local storage notes
+    When the user navigates to the home page
+    Then the user should see "Notes"
+    When the user navigates to "/notes"
+    Then the user should see "New Note"
+    And the page should have the Material back button
+    When the user creates a local note titled "Test Note" with content "Saved in browser"
+    Then the user should see "Saved to local storage."
+    And the user should see "Test Note"
+    When the user reloads the page
+    Then the user should see "Test Note"
+    And the user should see "Saved in browser"
+    When the user selects the "Cloud" storage option in the note editor
+    Then the user should see "Sign in with Google in the toolbar to save notes to the cloud, or switch to Local storage."
+    And the note save button should be disabled
+    When the user deletes the note titled "Test Note"
+    Then the user should see "No notes yet. Create one above to get started."
+
