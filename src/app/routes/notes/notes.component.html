@@ -1,0 +1,184 @@
+<div class="notes-page">
+  <header class="page-header">
+    <div class="header-left">
+      <app-back-button route="/" ariaLabel="Back to home"></app-back-button>
+      <div>
+        <h1>Notes</h1>
+        <p class="subtitle">Simple note taking with local storage or cloud sync</p>
+      </div>
+    </div>
+  </header>
+
+  <mat-card class="editor-card">
+    <mat-card-header>
+      <div mat-card-avatar class="card-icon">
+        <mat-icon>{{ editingNote() ? 'edit_note' : 'note_add' }}</mat-icon>
+      </div>
+      <mat-card-title>{{ editingNote() ? 'Edit Note' : 'New Note' }}</mat-card-title>
+      <mat-card-subtitle>Choose where to save your note</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form class="note-form" (ngSubmit)="saveNote()">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Title</mat-label>
+          <input
+            matInput
+            type="text"
+            name="noteTitle"
+            aria-label="Note title"
+            placeholder="e.g., Grocery list"
+            [ngModel]="title()"
+            (ngModelChange)="title.set($event)"
+          />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Note</mat-label>
+          <textarea
+            matInput
+            rows="4"
+            name="noteContent"
+            aria-label="Note content"
+            placeholder="Write your note..."
+            [ngModel]="content()"
+            (ngModelChange)="content.set($event)"
+          ></textarea>
+        </mat-form-field>
+
+        <div class="editor-controls">
+          <div class="storage-picker">
+            <span class="storage-label">Save to:</span>
+            <mat-button-toggle-group
+              name="storageTarget"
+              aria-label="Storage destination"
+              [value]="storageTarget()"
+              (change)="setStorageTarget($event.value)"
+            >
+              <mat-button-toggle value="local">
+                <mat-icon class="toggle-icon">computer</mat-icon>
+                Local storage
+              </mat-button-toggle>
+              <mat-button-toggle value="cloud">
+                <mat-icon class="toggle-icon">cloud</mat-icon>
+                Cloud
+              </mat-button-toggle>
+            </mat-button-toggle-group>
+          </div>
+
+          <div class="form-actions">
+            @if (editingNote()) {
+              <button mat-button type="button" (click)="cancelEdit()">Cancel</button>
+            }
+            <span [matTooltip]="isCloudUnavailable() ? 'Sign in with Google to save to the cloud' : ''">
+              <button
+                mat-flat-button
+                color="primary"
+                type="submit"
+                class="save-button"
+                [disabled]="!canSave()"
+              >
+                <mat-icon>{{ storageTarget() === 'cloud' ? 'cloud_upload' : 'save' }}</mat-icon>
+                {{ editingNote() ? 'Update Note' : 'Save Note' }}
+              </button>
+            </span>
+          </div>
+        </div>
+
+        @if (isCloudUnavailable()) {
+          <p class="hint-banner" role="status">
+            <mat-icon>info</mat-icon>
+            <span>Sign in with Google in the toolbar to save notes to the cloud, or switch to Local storage.</span>
+          </p>
+        }
+
+        @if (errorMessage(); as error) {
+          <p class="error-banner" role="alert">
+            <mat-icon>error_outline</mat-icon>
+            <span>{{ error }}</span>
+          </p>
+        }
+
+        @if (statusMessage(); as status) {
+          <p class="status-banner" role="status" aria-live="polite">
+            <mat-icon>check_circle</mat-icon>
+            <span>{{ status }}</span>
+          </p>
+        }
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <section class="notes-list-section" aria-label="Saved notes">
+    <div class="list-header">
+      <h2>Saved Notes ({{ filteredNotes().length }})</h2>
+      <mat-button-toggle-group
+        name="notesFilter"
+        aria-label="Filter saved notes"
+        [value]="filter()"
+        (change)="filter.set($event.value)"
+      >
+        <mat-button-toggle value="all">All</mat-button-toggle>
+        <mat-button-toggle value="local">Local</mat-button-toggle>
+        <mat-button-toggle value="cloud">Cloud</mat-button-toggle>
+      </mat-button-toggle-group>
+    </div>
+
+    @for (note of filteredNotes(); track note.storage + '-' + note.id) {
+      <mat-card class="note-card">
+        <mat-card-header class="note-card-header">
+          <div class="note-title-block">
+            <mat-card-title>{{ note.title }}</mat-card-title>
+            <mat-card-subtitle>
+              Updated {{ note.updatedAt | date: 'short' }}
+            </mat-card-subtitle>
+          </div>
+          <span
+            class="storage-badge"
+            [class.storage-badge-cloud]="note.storage === 'cloud'"
+            [class.storage-badge-local]="note.storage === 'local'"
+          >
+            <mat-icon class="badge-icon">{{ note.storage === 'cloud' ? 'cloud' : 'computer' }}</mat-icon>
+            {{ note.storage === 'cloud' ? 'Cloud' : 'Local' }}
+          </span>
+        </mat-card-header>
+
+        @if (note.content) {
+          <mat-card-content>
+            <p class="note-body">{{ note.content }}</p>
+          </mat-card-content>
+        }
+
+        <mat-card-actions align="end">
+          <button
+            mat-icon-button
+            type="button"
+            (click)="editNote(note)"
+            [attr.aria-label]="'Edit ' + note.title"
+            matTooltip="Edit note"
+          >
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button
+            mat-icon-button
+            type="button"
+            (click)="deleteNote(note)"
+            [attr.aria-label]="'Delete ' + note.title"
+            matTooltip="Delete note"
+          >
+            <mat-icon>delete</mat-icon>
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    } @empty {
+      <div class="empty-state">
+        <mat-icon>sticky_note_2</mat-icon>
+        @if (filter() === 'cloud' && !isSignedIn()) {
+          <p>Sign in with Google to view your cloud notes.</p>
+        } @else {
+          <p>No notes yet. Create one above to get started.</p>
+        }
+      </div>
+    }
+  </section>
+</div>

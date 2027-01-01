@@ -10,6 +10,7 @@ import {GARDEN_ROUTES} from './routes/garden/garden.routes';
 import {DeveloperToolsComponent} from './routes/developer-tools/developer-tools.component';
 import {SustainableBuyComponent} from './routes/sustainable-buy/sustainable-buy.component';
 import {WoodBurningComponent} from './routes/wood-burning/wood-burning.component';
+import {NotesComponent} from './routes/notes/notes.component';
 
 export const routes: Routes = [
   {
@@ -52,6 +53,10 @@ export const routes: Routes = [
   {
     path: 'wood-burning',
     component: WoodBurningComponent,
+  },
+  {
+    path: 'notes',
+    component: NotesComponent,
   },
   {
     path: '',
